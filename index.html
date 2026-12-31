@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<title>Boulder log</title>
+<meta name="description" content="Log indoor boulders in two taps and see progress over time.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boulders">
+<meta name="theme-color" content="#DCE4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111A29" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  color-scheme:light dark;
+  --wall:#DCE4EC; --panel:#F3F6F9; --ink:#17233A; --soft:#4C5B73; --line:#C3CEDA;
+  --send:#5B46D9; --flash:#D07A00; --danger:#B3261E; --on-send:#fff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --wall:#111A29; --panel:#182234; --ink:#EDF2F8; --soft:#A3B1C6; --line:#2F3D54;
+  --send:#8472F5; --flash:#C98312; --danger:#FF9A91; --on-send:#0D1420;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Nunito",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--flash);outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px)}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.2;margin:0;font-weight:750}
+p{margin:0}
+.soft{color:var(--soft)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.textbtn{min-height:44px;padding:0 4px;font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--soft)}
+.datewrap{position:relative;min-height:44px;display:flex;align-items:center}
+.datewrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.datewrap:focus-within{outline:3px solid var(--flash);outline-offset:2px;border-radius:8px}
+.note{background:var(--panel);border-left:5px solid var(--flash);padding:10px 12px;margin:10px 0;font-size:15px}
+.note button{display:block}
+section{margin-top:28px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--soft);margin:4px 0 6px;flex-wrap:wrap}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--soft);font-size:11px;font-family:inherit}
+svg text.v{fill:var(--ink);font-weight:700}
+
+/* the holds */
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.hold{position:relative;height:62px;font-size:21px;font-weight:800;transition:transform .12s}
+.hold:active{transform:scale(.93)}
+.hold:nth-child(5n+1){border-radius:46% 54% 38% 62%/58% 44% 56% 42%}
+.hold:nth-child(5n+2){border-radius:60% 40% 55% 45%/42% 60% 40% 58%}
+.hold:nth-child(5n+3){border-radius:38% 62% 50% 50%/55% 48% 52% 45%}
+.hold:nth-child(5n+4){border-radius:55% 45% 62% 38%/48% 56% 44% 52%}
+.hold:nth-child(5n+5){border-radius:48% 52% 42% 58%/62% 40% 60% 38%}
+.hold b{position:absolute;right:-1px;top:-4px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--ink);color:var(--wall);font-size:14px;line-height:23px;text-align:center}
+
+.climbs{list-style:none;margin:8px 0 0;padding:0}
+.climbs button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
+.climbs strong{width:52px;font-size:18px}
+.climbs span:last-child{margin-left:auto;color:var(--soft);font-size:14px}
+
+.srow{width:100%;display:grid;grid-template-columns:1fr 132px;gap:12px;align-items:end;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow strong{font-size:17px;display:block}
+.srow span{font-size:14px;color:var(--soft)}
+
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:3px;margin-top:12px}
+.seg button{flex:1;min-height:42px;border-radius:9px;font-weight:650;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--wall)}
+.facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin:20px 0 0}
+.facts div{display:flex;flex-direction:column-reverse}
+.facts dt{font-size:14px;color:var(--soft)}
+.facts dd{margin:0;font-size:29px;line-height:1.1;font-weight:800}
+
+.pyr{display:grid;grid-template-columns:38px 1fr;gap:5px 8px;align-items:center;margin-top:4px;font-size:15px}
+.pyr b{font-weight:700}
+.bar{display:flex;align-items:center;gap:2px;height:20px}
+.bar i{height:100%;min-width:3px}
+.bar i:last-of-type{border-radius:0 4px 4px 0}
+.bar span{margin-left:6px;font-size:14px;white-space:nowrap}
+.read{min-height:22px;font-size:15px;margin-top:2px}
+
+nav{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav div{max-width:520px;margin:auto;display:flex}
+nav button{flex:1;height:58px;font-weight:650;color:var(--soft);border-top:4px solid transparent}
+nav button[aria-current=page]{color:var(--ink);font-weight:800;border-color:var(--send)}
+
+dialog{border:0;color:var(--ink);background:var(--panel);width:100%;max-width:520px;margin:auto auto 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 18px);border-radius:22px 22px 0 0;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(10,16,28,.55)}
+dialog h2{font-size:26px;font-weight:800}
+.tries{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.tries button{height:58px;border-radius:14px;background:var(--wall);font-size:21px;font-weight:750}
+.tries .f{grid-column:1/-1;background:var(--flash);color:#17110A;height:66px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line)}
+.field select,.field input{background:var(--wall);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;font-size:17px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:46px;height:46px;border-radius:12px;background:var(--wall);font-size:24px;font-weight:700}
+.step input{width:64px;text-align:center}
+.main{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--send);color:var(--on-send);font-weight:750;margin-top:16px}
+.plain{display:block;width:100%;min-height:48px;font-weight:650;margin-top:4px}
+.danger{color:var(--danger)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);max-width:488px;margin:auto;background:var(--ink);color:var(--wall);border-radius:14px;padding:4px 8px 4px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;z-index:3;font-weight:600}
+#toast[hidden]{display:none}
+#toast button{min-height:44px;padding:0 12px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.empty{padding:22px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav aria-label="Main"><div>
+  <button data-tab="log">Log</button><button data-tab="sessions">Sessions</button><button data-tab="progress">Progress</button>
+</div></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+(()=>{'use strict';
+const KEY='boulder-log-v1', LADDER=['3','4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','8A+','8B','8B+','8C'];
+const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg'), gi=g=>LADDER.indexOf(g);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)};
+// A day runs until 4 am, so a late session stays in one piece.
+const today=()=>key(new Date(Date.now()-4*36e5));
+const fmt=(k,o)=>parse(k).toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const triesText=n=>n===1?'Flash':n+' tries';
+
+/* ---------- data ---------- */
+function clean(raw){
+  if(!raw||!Array.isArray(raw.climbs))return null;
+  const seen=new Set(),climbs=[];
+  for(const c of raw.climbs){
+    if(!c||gi(c.g)<0||!Number.isInteger(c.n)||c.n<1||c.n>999||!/^\d{4}-\d\d-\d\d$/.test(c.d)||key(parse(c.d))!==c.d)continue;
+    const id=/^[a-z0-9]{4,40}$/.test(c.id)?c.id:uid();
+    if(seen.has(id))continue;seen.add(id);
+    climbs.push({id,g:c.g,n:c.n,d:c.d,t:Number.isFinite(c.t)?c.t:+parse(c.d)});
+  }
+  const s=raw.settings||{};let lo=gi(s.lo),hi=gi(s.hi);
+  if(lo<0||hi<0||lo>=hi){lo=1;hi=16}
+  return{climbs,settings:{lo:LADDER[lo],hi:LADDER[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
+}
+let demo=false,S;
+function load(){
+  let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+  if(t){let c=null;try{c=clean(JSON.parse(t))}catch(e){}
+    if(c)return c;
+    try{localStorage.setItem(KEY+'-damaged-'+Date.now(),t)}catch(e){}}
+  return clean({climbs:[]});
+}
+function save(){
+  if(demo)return true;
+  try{localStorage.setItem(KEY,JSON.stringify({app:'boulder-log',version:1,...S}));return true}
+  catch(e){toast('Not saved. The phone storage is full or blocked.');return false}
+}
+// Apply a change, and roll it back if it could not be stored.
+function commit(fn){const old=JSON.stringify(S);fn();if(!save()){S=JSON.parse(old);render();return false}render();return true}
+
+const avg=cs=>cs.length?LADDER[Math.round(cs.reduce((a,c)=>a+gi(c.g),0)/cs.length)]:'–';
+const top=cs=>cs.length?LADDER[Math.max(...cs.map(c=>gi(c.g)))]:'–';
+function sessions(cs=S.climbs){
+  const m=new Map();for(const c of cs){if(!m.has(c.d))m.set(c.d,[]);m.get(c.d).push(c)}
+  return[...m].map(([d,climbs])=>({d,climbs})).sort((a,b)=>a.d<b.d?1:-1);
+}
+function tally(cs){const m={};for(const c of cs){const x=m[c.g]||(m[c.g]={f:0,s:0});c.n===1?x.f++:x.s++}return m}
+
+/* ---------- charts ---------- */
+const KEYS='<div class="key"><span><i style="background:var(--flash)"></i>Flash</span><span><i style="background:var(--send)"></i>2 or more tries</span></div>';
+const cap=(x,y,w,h,fill)=>{const r=Math.min(4,h,w/2);return`<path fill="${fill}" d="M${x} ${y+h}V${y+r}q0 ${-r} ${r} ${-r}H${x+w-r}q${r} 0 ${r} ${r}V${y+h}z"/>`};
+function columns(cs,mini,range,scale){
+  const t=tally(cs),is=cs.map(c=>gi(c.g));
+  let lo,hi;if(range)[lo,hi]=range;else{lo=Math.max(0,Math.min(...is)-1);hi=Math.min(LADDER.length-1,Math.max(...is)+1);while(hi-lo<7){if(lo>0)lo--;if(hi-lo<7&&hi<LADDER.length-1)hi++}}
+  const W=mini?132:360,H=mini?38:118,base=mini?H-1:H-18,head=mini?2:17,n=hi-lo+1,step=W/n,bw=Math.min(mini?step-2:26,step-2);
+  const max=scale||Math.max(mini?1:4,...Object.values(t).map(x=>x.f+x.s)),u=(base-head)/max;
+  let o='';
+  for(let i=lo;i<=hi;i++){const g=LADDER[i],x=(i-lo)*step+(step-bw)/2,v=t[g];
+    if(!mini)o+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle">${g}</text>`;
+    if(!v)continue;
+    const fh=v.f*u,sh=v.s*u,gap=v.f&&v.s?(mini?1:2):0;
+    if(v.f)o+=v.s?`<rect x="${x}" y="${base-fh}" width="${bw}" height="${fh}" fill="var(--flash)"/>`:cap(x,base-fh,bw,fh,'var(--flash)');
+    if(v.s)o+=cap(x,base-fh-sh,bw,Math.max(1,sh-gap),'var(--send)');
+    if(!mini)o+=`<text class="v" x="${x+bw/2}" y="${base-fh-sh-5}" text-anchor="middle">${v.f+v.s}</text>`;
+  }
+  const label=Object.keys(t).sort((a,b)=>gi(a)-gi(b)).map(g=>`${g}: ${t[g].f+t[g].s}, ${t[g].f} flashed`).join('; ');
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}"><path d="M0 ${base+.5}H${W}" stroke="var(--line)"/>${o}</svg>`;
+}
+function pyramid(cs){
+  const t=tally(cs),is=cs.map(c=>gi(c.g)),max=Math.max(...Object.values(t).map(x=>x.f+x.s));let o='';
+  for(let i=Math.max(...is);i>=Math.min(...is);i--){const g=LADDER[i],v=t[g]||{f:0,s:0};
+    const w=n=>`calc((100% - 92px)*${(n/max).toFixed(4)})`;
+    o+=`<b>${g}</b><div class="bar">${v.f?`<i style="background:var(--flash);width:${w(v.f)}"></i>`:''}${v.s?`<i style="background:var(--send);width:${w(v.s)}"></i>`:''}<span>${v.f+v.s}${v.f?` <span class="soft" style="margin:0">(${v.f} flash)</span>`:''}</span></div>`}
+  return`<div class="pyr">${o}</div>`;
+}
+let pts=[];
+function trend(ss){
+  let g=ss.slice().reverse(),monthly=g.length>40;
+  if(monthly){const m=new Map();for(const s of g){const k=s.d.slice(0,7);if(!m.has(k))m.set(k,[]);m.get(k).push(...s.climbs)}g=[...m].map(([k,climbs])=>({d:k+'-15',climbs}))}
+  const mean=c=>c.reduce((a,x)=>a+gi(x.g),0)/c.length;
+  pts=g.map(s=>({d:s.d,T:gi(top(s.climbs)),A:mean(s.climbs),label:`${monthly?fmt(s.d,{month:'long',year:'numeric'}):fmt(s.d)}: top ${top(s.climbs)}, average ${avg(s.climbs)}`}));
+  const W=360,H=190,L=32,R=10,T=10,B=22,lo=Math.max(0,Math.floor(Math.min(...pts.map(p=>p.A)))-1),hi=Math.min(LADDER.length-1,Math.max(...pts.map(p=>p.T))+1);
+  const t0=+parse(pts[0].d),t1=+parse(pts[pts.length-1].d),X=d=>t1===t0?(L+W-R)/2:L+6+(+parse(d)-t0)/(t1-t0)*(W-L-R-12),Y=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
+  let o='';const every=hi-lo>9?2:1;
+  for(let i=lo;i<=hi;i+=every)o+=`<path d="M${L} ${Y(i)}H${W-R}" stroke="var(--line)" stroke-width=".7"/><text x="0" y="${Y(i)+4}">${LADDER[i]}</text>`;
+  pts.forEach(p=>p.x=X(p.d));
+  const path=k=>'M'+pts.map(p=>p.x.toFixed(1)+' '+Y(p[k]).toFixed(1)).join('L');
+  const dots=(k,c)=>pts.length>25?'':pts.map(p=>`<circle cx="${p.x}" cy="${Y(p[k])}" r="4" fill="${c}" stroke="var(--wall)" stroke-width="1.5"/>`).join('');
+  o+=`<path id="cross" d="" stroke="var(--ink)" stroke-width="1"/>`;
+  o+=`<path d="${path('A')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path('T')}" fill="none" stroke="var(--send)" stroke-width="2" stroke-linejoin="round"/>${dots('A','var(--ink)')}${dots('T','var(--send)')}`;
+  const dl=k=>monthly?fmt(k,{month:'short',year:'numeric'}):fmt(k,{day:'numeric',month:'short'});
+  o+=t1===t0?`<text x="${X(pts[0].d)}" y="${H-4}" text-anchor="middle">${dl(pts[0].d)}</text>`:`<text x="${L}" y="${H-4}">${dl(pts[0].d)}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${dl(pts[pts.length-1].d)}</text>`;
+  return`<h2>Top and average grade per ${monthly?'month':'session'}</h2><div class="key"><span><i style="background:var(--send)"></i>Top</span><span><i style="background:var(--ink)"></i>Average (dashed)</span></div><p class="read" id="read" aria-live="polite">${pts[pts.length-1].label}</p><svg id="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Latest, ${pts[pts.length-1].label}" style="touch-action:pan-y">${o}</svg>`;
+}
+function frequency(){
+  const start=k=>{const d=parse(k);if(freq==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);if(freq==='month')d.setDate(1);if(freq==='year')d.setMonth(0,1);return key(d)};
+  const count={};for(const s of sessions()){const k=start(s.d);count[k]=(count[k]||0)+1}
+  const bins=[],first=Object.keys(count).sort()[0];let d=parse(start(today()));
+  const size=freq==='week'?12:freq==='month'?12:6;
+  for(let i=0;i<size;i++){bins.unshift({k:key(d),n:count[key(d)]||0});freq==='week'?d.setDate(d.getDate()-7):freq==='month'?d.setMonth(d.getMonth()-1):d.setFullYear(d.getFullYear()-1)}
+  const done=bins.slice(0,-1).filter(b=>b.k>=first),mean=done.length?done.reduce((a,b)=>a+b.n,0)/done.length:null;
+  const W=360,H=130,base=H-20,step=W/size,bw=Math.min(26,step-4),max=Math.max(3,...bins.map(b=>b.n));let o='';
+  bins.forEach((b,i)=>{const x=i*step+(step-bw)/2,h=b.n/max*(base-20);
+    if(b.n)o+=cap(x,base-h,bw,h,'var(--send)')+`<text class="v" x="${x+bw/2}" y="${base-h-5}" text-anchor="middle">${b.n}</text>`;
+    const lab=freq==='week'?((size-1-i)%3===0?fmt(b.k,{day:'numeric',month:'short'}):''):freq==='month'?parse(b.k).toLocaleDateString('en-GB',{month:'short'}):b.k.slice(0,4);
+    o+=`<text x="${Math.min(W-14,Math.max(14,x+bw/2))}" y="${H-4}" text-anchor="middle">${lab}</text>`});
+  return`<h2>Sessions per ${freq}</h2>${seg('freq',[['week','Week'],['month','Month'],['year','Year']],freq)}<p class="read" style="margin:10px 0 4px">This ${freq}: ${bins[size-1].n}${mean!==null?`. Average ${mean.toFixed(1)} a ${freq}`:''}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bins.map(b=>b.k+': '+b.n).join(', ')}"><path d="M0 ${base+.5}H${W}" stroke="var(--line)"/>${o}</svg>`;
+}
+const seg=(name,os,val)=>`<div class="seg">${os.map(([v,t])=>`<button data-seg="${name}" data-v="${v}" aria-pressed="${v===val}">${t}</button>`).join('')}</div>`;
+
+/* ---------- screens ---------- */
+let tab='log',day=null,open=null,range='90',freq='week';
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const climbList=cs=>`<ul class="climbs">${cs.slice().sort((a,b)=>b.t-a.t).map(c=>`<li><button data-edit="${c.id}"><strong>${c.g}</strong><span style="color:inherit">${triesText(c.n)}</span><span>Edit</span></button></li>`).join('')}</ul>`;
+const summary=cs=>`${plural(cs.length,'climb')}, top ${top(cs)}, average ${avg(cs)}`;
+const demoNote=()=>demo?'<div class="note">You are looking at example data. Nothing here is saved.<button class="textbtn" data-act="demo-off">Back to my own log</button></div>':'';
+function holdStyle(i,lo,hi){ // darker hold = harder grade
+  const p=(i-lo)/Math.max(1,hi-lo),a=[205,198,252],b=[48,31,140],c=a.map((v,j)=>Math.round(v+(b[j]-v)*p));
+  const lum=c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*lum[0]+.7152*lum[1]+.0722*lum[2];
+  return`background:rgb(${c});color:${L>.2?'#150D45':'#fff'}`;
+}
+function viewLog(){
+  const d=day||today(),cs=S.climbs.filter(c=>c.d===d),t=tally(cs),lo=gi(S.settings.lo),hi=gi(S.settings.hi);
+  const due=!demo&&S.climbs.length>=25&&Date.now()-S.settings.backup>30*864e5;
+  return`${demoNote()}${!standalone()&&!demo?'<div class="note">Add this page to your Home Screen before you start logging: Share, then Add to Home Screen. Climbs logged here in the browser do not follow along to the app.</div>':''}
+  <div class="head"><h1>${d===today()?'Today':fmt(d)}</h1><div class="datewrap"><span class="textbtn" style="display:flex;align-items:center">Change day</span><input type="date" id="day" aria-label="Day to log climbs on" value="${d}" max="${today()}"></div></div>
+  ${day&&day!==today()?'<button class="textbtn" data-act="today">Back to today</button>':''}
+  <p class="soft">${cs.length?summary(cs):'Tap the grade you just climbed.'}</p>
+  ${cs.length?`<div style="margin-top:8px">${columns(cs)}${KEYS}</div>`:''}
+  <div class="pad" style="${cs.length?'':'margin-top:22px'}">${LADDER.slice(lo,hi+1).map((g,i)=>`<button class="hold" data-grade="${g}" style="${holdStyle(i+lo,lo,hi)}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
+  ${due?'<div class="note" style="margin-top:20px">Your climbs exist only on this phone. Time to save a backup.<button class="textbtn" data-act="backup">Save backup</button></div>':''}
+  ${cs.length?`<section><h2>Climbs</h2>${climbList(cs)}</section>`:''}`;
+}
+function viewSessions(){
+  if(open){const cs=S.climbs.filter(c=>c.d===open);
+    if(cs.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 12px">${summary(cs)}</p>${columns(cs)}${KEYS}<section><h2>Climbs</h2>${climbList(cs)}<button class="main" data-act="add-to">Add a climb to this session</button></section>`;
+    open=null}
+  const ss=sessions();
+  if(!ss.length)return`${demoNote()}<h1>Sessions</h1><p class="empty soft">Every day you log a climb shows up here as a session.</p>`;
+  const is=S.climbs.map(c=>gi(c.g)),r=[Math.min(...is),Math.max(...is)];if(r[1]-r[0]<7)r[0]=Math.max(0,r[1]-7);
+  const scale=Math.max(...ss.map(s=>Math.max(...Object.values(tally(s.climbs)).map(x=>x.f+x.s))));
+  let o='',m='';
+  for(const s of ss.slice(0,shown)){const k=s.d.slice(0,7);
+    if(k!==m){m=k;const n=ss.filter(x=>x.d.startsWith(k)).length;o+=`<h2 style="margin-top:26px">${fmt(s.d,{month:'long',year:'numeric'})} <span class="soft" style="font-weight:500;font-size:15px">${plural(n,'session')}</span></h2>`}
+    o+=`<button class="srow" data-open="${s.d}"><div><strong>${fmt(s.d)}</strong><span>${plural(s.climbs.length,'climb')}, top ${top(s.climbs)}<br>average ${avg(s.climbs)}</span></div>${columns(s.climbs,true,r,scale)}</button>`}
+  return`${demoNote()}<h1>Sessions</h1><p class="soft" style="margin-top:4px">Small charts run from ${LADDER[r[0]]} to ${LADDER[r[1]]}, orange is flashed.</p>${o}${ss.length>shown?'<button class="plain" data-act="more">Show older sessions</button>':''}`;
+}
+let shown=40;
+function viewProgress(){
+  const head=`${demoNote()}<div class="head"><h1>Progress</h1><button class="textbtn" data-act="settings">Settings</button></div>`;
+  if(!S.climbs.length)return`${head}<p class="empty soft">Your grade pyramid and trends appear after your first climb.</p><button class="main" data-act="demo-on">Preview with example data</button>`;
+  let cs=S.climbs;
+  if(range!=='all'){const d=parse(today());d.setDate(d.getDate()-Number(range)+1);const k=key(d);cs=cs.filter(c=>c.d>=k)}
+  const ss=sessions(cs),fl=cs.filter(c=>c.n===1);
+  return`${head}${seg('range',[['30','30 days'],['90','90 days'],['365','1 year'],['all','All']],range)}
+  ${cs.length?`<dl class="facts"><div><dt>Max grade</dt><dd>${top(cs)}</dd></div><div><dt>Best flash</dt><dd>${top(fl)}</dd></div><div><dt>Climbs</dt><dd>${cs.length}</dd></div><div><dt>Sessions</dt><dd>${ss.length}</dd></div></dl>
+  <section><h2>Climbs per grade</h2>${KEYS}${pyramid(cs)}</section><section>${trend(ss)}</section>`:'<p class="empty soft">No climbs in this period. Pick a longer one.</p>'}
+  <section>${frequency()}</section>`;
+}
+function render(){
+  app.innerHTML=({log:viewLog,sessions:viewSessions,progress:viewProgress})[tab]();
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+const go=t=>{tab=t;render();scrollTo(0,0)};
+
+/* ---------- toast and sheets ---------- */
+let tt;
+function toast(msg,undo){const el=$('#toast');el.innerHTML='';const s=document.createElement('span');s.textContent=msg;el.append(s);
+  if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{el.hidden=true;undo()};el.append(b)}
+  el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?6000:3500)}
+function sheet(html){$('#toast').hidden=true;dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function add(g,n,d){const c={id:uid(),g,n,d,t:Date.now()};
+  if(commit(()=>S.climbs.push(c)))toast(`${g} saved, ${n===1?'flash':n+' tries'}`,()=>commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))}
+function askTries(g){const d=day||today();
+  sheet(`<h2>${g}</h2><p class="soft">How many tries did it take?</p><div class="tries"><button class="f" data-n="1">1, flash</button>${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="more" aria-label="11 or more">11+</button></div><button class="plain" data-close>Cancel</button>`);
+  dlg.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(b.dataset.n==='more')return editSheet({g,n:11,d});dlg.close();add(g,+b.dataset.n,d)})}
+function editSheet(c){
+  sheet(`<h2>${c.id?'Edit climb':'Add climb'}</h2>
+  <label class="field">Grade<select id="eg">${LADDER.map(g=>`<option${g===c.g?' selected':''}>${g}</option>`).join('')}</select></label>
+  <div class="field"><label for="en">Tries</label><div class="step"><button id="dn" aria-label="One less">−</button><input id="en" type="number" inputmode="numeric" min="1" max="999" value="${c.n}"><button id="up" aria-label="One more">+</button></div></div>
+  <label class="field">Day<input id="ed" type="date" value="${c.d}" max="${today()}"></label>
+  <button class="main" id="ok">Save climb</button>${c.id?'<button class="plain danger" id="del">Delete climb</button>':''}<button class="plain" data-close>Cancel</button>`);
+  const en=$('#en'),num=()=>Math.min(999,Math.max(1,Math.round(+en.value)||1));
+  $('#dn').onclick=()=>en.value=Math.max(1,num()-1);$('#up').onclick=()=>en.value=Math.min(999,num()+1);
+  $('#ok').onclick=()=>{const g=$('#eg').value,n=num(),d=$('#ed').value||c.d;dlg.close();
+    if(!c.id)return add(g,n,d);
+    if(commit(()=>Object.assign(S.climbs.find(x=>x.id===c.id),{g,n,d})))toast('Climb saved')};
+  if(c.id)$('#del').onclick=()=>{const old={...c};dlg.close();if(commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))toast('Climb deleted',()=>commit(()=>S.climbs.push(old)))};
+}
+function settings(){
+  const op=(v)=>LADDER.map(g=>`<option${g===v?' selected':''}>${g}</option>`).join('');
+  sheet(`<h2>Settings</h2>
+  <label class="field">Easiest grade button<select id="lo">${op(S.settings.lo)}</select></label>
+  <label class="field">Hardest grade button<select id="hi">${op(S.settings.hi)}</select></label>
+  <p class="soft" style="margin-top:14px">Climbs are stored only on this phone. Save a backup to Files or iCloud Drive now and then. ${S.settings.backup?'Last backup: '+new Date(S.settings.backup).toLocaleDateString('en-GB')+'.':'No backup yet.'}</p>
+  <button class="main" data-act="backup">Save backup</button>
+  <button class="plain" data-act="restore">Restore from backup</button>
+  <button class="plain" data-act="csv">Export for Excel or Sheets (CSV)</button>
+  <button class="plain" data-close>Close</button>`);
+  const ch=()=>{const a=$('#lo').value,b=$('#hi').value;if(gi(a)>=gi(b)){toastIn('The hardest grade must be above the easiest.');$('#lo').value=S.settings.lo;$('#hi').value=S.settings.hi;return}commit(()=>{S.settings.lo=a;S.settings.hi=b})};
+  $('#lo').onchange=ch;$('#hi').onchange=ch;
+}
+const toastIn=m=>{let p=$('#serr');if(!p){p=document.createElement('p');p.id='serr';p.className='danger';p.setAttribute('role','alert');dlg.querySelector('h2').after(p)}p.textContent=m};
+async function send(name,type,text){
+  const f=new File([text],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true;
+}
+async function backup(){
+  if(demo)return toastOut('This is example data, so there is nothing to back up.');
+  if(await send(`boulder-log-${today()}.json`,'application/json',JSON.stringify({app:'boulder-log',version:1,...S}))){commit(()=>S.settings.backup=Date.now());toastOut('Backup saved')}
+}
+const toastOut=m=>{if(dlg.open)dlg.close();toast(m)};
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let c=null;try{c=clean(JSON.parse(await f.text()))}catch(x){}
+  if(!c)return toastOut('That file is not a Boulder log backup.');
+  if(demo){demo=false;S=load()}
+  const have=new Set(S.climbs.map(x=>x.id)),fresh=c.climbs.filter(x=>!have.has(x.id));
+  if(commit(()=>{if(!S.climbs.length)Object.assign(S.settings,{lo:c.settings.lo,hi:c.settings.hi});S.climbs.push(...fresh)}))toastOut(fresh.length?`${plural(fresh.length,'climb')} restored`:'Everything in that backup is already here')};
+
+function demoData(){ // made-up sessions, never stored
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,climbs=[];
+  for(let i=230;i>=0;i--){if(r()>(i?.3:0)&&i)continue;const d=parse(today());d.setDate(d.getDate()-i);const mid=5.6+(230-i)/115,n=9+Math.floor(r()*9);
+    for(let j=0;j<n;j++){const x=Math.max(2,Math.min(13,Math.round(mid+(r()+r()+r()-1.5)*3.6))),h=x-mid;climbs.push({id:uid()+j,g:LADDER[x],n:r()<.72-h*.2?1:2+Math.floor(r()*Math.max(1,3+h*2)),d:key(d),t:+d+j})}}
+  return clean({climbs});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+  if('close' in x)return dlg.close();
+  if(x.tab){open=null;shown=40;if(x.tab==='log'&&tab==='log')day=null;return go(x.tab)}
+  if(x.grade)return askTries(x.grade);
+  if(x.edit)return editSheet({...S.climbs.find(c=>c.id===x.edit)});
+  if(x.open){open=x.open;render();return scrollTo(0,0)}
+  if(x.seg){x.seg==='freq'?freq=x.v:range=x.v;return render()}
+  switch(x.act){
+    case'today':day=null;return render();
+    case'back':open=null;return go('sessions');
+    case'add-to':day=open;open=null;return go('log');
+    case'more':shown+=60;return render();
+    case'settings':return settings();
+    case'backup':return backup();
+    case'restore':return $('#file').click();
+    case'csv':return send(`boulder-log-${today()}.csv`,'text/csv','date,grade,tries,flash\n'+S.climbs.slice().sort((a,b)=>a.t-b.t).map(c=>[c.d,c.g,c.n,c.n===1?'yes':'no'].join(',')).join('\n'));
+    case'demo-on':demo=true;S=demoData();return render();
+    case'demo-off':demo=false;day=null;S=load();return go('log');
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='day'&&e.target.value){const v=e.target.value;day=v>=today()?null:v;render()}});
+const scrub=e=>{const s=e.target.closest&&e.target.closest('#trend');if(!s||!pts.length)return;const q=s.getBoundingClientRect(),x=(e.clientX-q.left)/q.width*360;
+  const p=pts.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);$('#read').textContent=p.label;$('#cross').setAttribute('d',`M${p.x} 10V168`)};
+document.addEventListener('pointerdown',scrub);document.addEventListener('pointermove',scrub);
+addEventListener('storage',e=>{if(e.key===KEY&&!demo){S=load();render()}});
+let seenDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seenDay){seenDay=today();day=null;if(!dlg.open)render()}});
+
+S=load();render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
