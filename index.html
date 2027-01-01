@@ -35,7 +35,7 @@ button{touch-action:manipulation;cursor:pointer;border:0;background:none;padding
 main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px)}
 h1{font-size:32px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
 h2{font-size:20px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
-h3{font-weight:600}
+h3{font-weight:600;font-size:16px;margin:20px 0 0}
 p{margin:0}
 .soft{color:var(--soft)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
@@ -86,7 +86,7 @@ svg text.v{fill:var(--ink);font-weight:700}
 
 nav{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav div{max-width:520px;margin:auto;display:flex}
-nav button{flex:1;height:58px;font-weight:500;color:var(--soft)}
+nav button{flex:1;height:58px;font-size:15px;font-weight:500;color:var(--soft)}
 nav button[aria-current=page]{color:var(--send);font-weight:600}
 
 dialog{border:0;color:var(--ink);background:var(--panel);width:100%;max-width:520px;margin:auto auto 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 18px);border-radius:16px 16px 0 0;max-height:92dvh;overflow:auto}
@@ -106,6 +106,18 @@ dialog h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .chips button{min-height:44px;border-radius:10px;background:var(--key);font-size:15px;font-weight:500}
 .chips button[aria-pressed=true]{background:var(--send);color:var(--on-send);font-weight:600}
+.alt{display:block;width:100%;min-height:52px;border-radius:10px;background:var(--done);color:var(--send);font-weight:600;margin-top:10px}
+.x{position:absolute;right:8px;top:12px;width:44px;height:44px;font-size:26px;line-height:1;color:var(--soft)}
+dialog h2{padding-right:44px;overflow-wrap:anywhere}
+.shot{display:block;width:100%;margin-top:12px;border-radius:10px;overflow:hidden;background:var(--key)}
+.shot img{display:block;width:100%;max-height:34dvh;object-fit:contain}
+.shot.big img{max-height:none}
+.pick{position:relative;display:flex;align-items:center;justify-content:center}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.pick:focus-within{outline:3px solid var(--send);outline-offset:2px}
+.two{display:flex;gap:10px}
+.climbs img{width:44px;height:44px;border-radius:8px;object-fit:cover;margin-left:auto}
+.climbs img+span:last-child{margin-left:0}
 .field.col{display:block;padding:12px 0}
 .field.col input{width:100%;margin-top:6px}
 .climbs small{display:block;font-size:14px;color:var(--soft)}
@@ -118,13 +130,47 @@ dialog h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
 #toast[hidden]{display:none}
 #toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .empty{padding:22px 0}
+.icon{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;color:var(--send)}
+.icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.per{display:flex;height:132px;margin-top:4px}
+.per div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:13px;color:var(--soft)}
+.per b{font-size:12px;line-height:18px;color:var(--ink)}
+.per i{width:72%;max-width:40px;background:var(--send);border-radius:3px 3px 0 0}
+.per span{width:100%;border-top:1px solid var(--line);line-height:24px;text-align:center}
+.stepper{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.stepper .icon{margin:0 -6px}.icon:disabled{opacity:.3;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.cards button{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:var(--panel);text-align:left;padding-bottom:10px}
+.cards .pic{display:grid;place-items:center;height:180px;background:var(--done);color:var(--send);font-size:30px;font-weight:700;overflow:hidden}
+.cards .pic img{width:100%;height:180px;object-fit:cover}
+.cards strong{font-weight:600;padding:10px 12px 0;overflow-wrap:anywhere}
+.cards p{display:flex;justify-content:space-between;padding:0 12px;font-size:14px;margin-top:auto}
+.topo{position:relative;width:fit-content;margin:12px auto 0;border-radius:10px;overflow:hidden;touch-action:manipulation}
+.topo img{display:block;max-width:100%;max-height:46dvh}
+.topo img[hidden],#unpin[hidden]{display:none}
+.topo:has(img[hidden]){width:100%;height:200px;background:var(--key)}
+.topo.big img{width:100%;max-height:none}
+.topo.edit{outline:3px solid var(--send);cursor:crosshair}
+.pin{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;display:grid;place-items:center}
+.pin span{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#fff;color:#111114;font-size:14px;font-weight:700;line-height:24px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pin.on span{background:#1F5FD0;color:#fff}
+.pin.new span{border-color:#F59E0B}
+.edit .pin{touch-action:none}
+.step b{min-width:34px;text-align:center;font-size:18px}
+.step .of{display:flex;align-items:center;gap:6px;margin-left:4px;color:var(--soft)}
+.step .of input{width:54px;padding:0;color:var(--ink)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.hist li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.hist li span:first-child{width:92px}
+.hist li span:last-child{margin-left:0;font-size:inherit}
+.hist li b{margin-left:auto;font-weight:600;color:var(--send);text-align:right}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav aria-label="Main"><div>
-  <button data-tab="log">Log</button><button data-tab="sessions">Sessions</button><button data-tab="progress">Progress</button>
+  <button data-tab="log">Log</button><button data-tab="projects">Projects</button><button data-tab="sessions">Sessions</button><button data-tab="progress">Progress</button>
 </div></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"></dialog>
@@ -132,7 +178,12 @@ dialog h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
 <script>
 (()=>{'use strict';
 const KEY='boulder-log-v1', CLOUD='boulder-log-cloud', FILE='boulder-log.json',
-  STYLES=['Slab','Vertical','Overhang','Crimpy','Slopey','Dynamic'], LADDER=['3','4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','8A+','8B','8B+','8C'];
+  STYLES=['Slab','Vertical','Overhang','Crimpy','Slopey','Dynamic'], ALL=['3','4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','8A+','8B','8B+','8C'];
+// 4+ and 5+ can't be logged any more. They stay in lists and charts only while an old climb or project has one.
+const OFF=['4+','5+'], GRADES=ALL.filter(g=>!OFF.includes(g));
+let LADDER=GRADES;
+const setLadder=()=>{const used=new Set([...S.climbs,...S.projects].map(x=>x.g));LADDER=ALL.filter(g=>!OFF.includes(g)||used.has(g))};
+const gradeOptions=v=>ALL.filter(g=>g===v||!OFF.includes(g)).map(g=>`<option${g===v?' selected':''}>${g}</option>`).join('');
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg'), gi=g=>LADDER.indexOf(g);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pad2=n=>String(n).padStart(2,'0');
@@ -144,6 +195,7 @@ const fmt=(k,o)=>parse(k).toLocaleDateString('en-GB',o||{weekday:'short',day:'nu
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const triesText=n=>n===1?'Flash':n+' tries';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MAXMV=60, doneMoves=q=>q.log.flatMap(l=>l.m||[]);
 const sum=log=>log.reduce((a,l)=>a+l.n,0);
 
 /* ---------- data ---------- */
@@ -153,7 +205,7 @@ function clean(raw){
   const okTry=c=>c&&Number.isInteger(c.n)&&c.n>=1&&c.n<=999&&/^\d{4}-\d\d-\d\d$/.test(c.d)&&key(parse(c.d))===c.d;
   const styles=a=>Array.isArray(a)?STYLES.filter(x=>a.includes(x)):[];
   for(const c of raw.climbs){
-    if(!okTry(c)||gi(c.g)<0)continue;
+    if(!okTry(c)||!ALL.includes(c.g))continue;
     const id=okId(c.id)?c.id:uid();
     if(seen.has(id))continue;seen.add(id);
     const o={id,g:c.g,n:c.n,d:c.d,t:Number.isFinite(c.t)?c.t:+parse(c.d)},st=styles(c.s);
@@ -162,14 +214,18 @@ function clean(raw){
   }
   // A project is open until a climb points to it (climb.p). Its log holds the tries per day.
   for(const q of Array.isArray(raw.projects)?raw.projects:[]){
-    if(!q||!okId(q.id)||seen.has(q.id)||gi(q.g)<0||!Array.isArray(q.log))continue;
-    const log=q.log.filter(okTry).map(l=>({d:l.d,n:l.n}));if(!log.length)continue;seen.add(q.id);
+    if(!q||!okId(q.id)||seen.has(q.id)||!ALL.includes(q.g)||!Array.isArray(q.log))continue;
+    const mv=Number.isInteger(q.mv)&&q.mv>0?Math.min(q.mv,MAXMV):0,had=new Set();
+    const log=q.log.filter(okTry).map(l=>{const o={d:l.d,n:l.n},m=(Array.isArray(l.m)?l.m:[]).filter(x=>Number.isInteger(x)&&x>0&&x<=mv&&!had.has(x)&&had.add(x));if(m.length)o.m=m.sort((a,b)=>a-b);return o});if(!log.length)continue;seen.add(q.id);
     projects.push({id:q.id,g:q.g,name:typeof q.name==='string'?q.name.slice(0,40):'',s:styles(q.s),t:Number.isFinite(q.t)?q.t:+parse(log[0].d),log});
+    if(mv)projects[projects.length-1].mv=mv;
+    if(okId(q.ph)){const pts=(Array.isArray(q.pts)?q.pts:[]).slice(0,mv);if(pts.length&&pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100)))projects[projects.length-1].pts=pts.map(p=>[p[0],p[1]])}
+    if(okId(q.ph))projects[projects.length-1].ph=q.ph; // photo id, the picture itself is in IndexedDB
   }
   const gone=(Array.isArray(raw.gone)?raw.gone:[]).filter(okId).slice(-2000);
-  const s=raw.settings||{};let lo=gi(s.lo),hi=gi(s.hi);
-  if(lo<0||hi<0||lo>=hi){lo=1;hi=16}
-  return{climbs,projects,gone,settings:{lo:LADDER[lo],hi:LADDER[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
+  const s=raw.settings||{};const at=g=>GRADES.indexOf(OFF.includes(g)?g[0]:g);let lo=at(s.lo),hi=at(s.hi);
+  if(lo<0||hi<0||lo>=hi){lo=GRADES.indexOf('4');hi=GRADES.indexOf('7C+')}
+  return{climbs,projects,gone,settings:{lo:GRADES[lo],hi:GRADES[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
 }
 let demo=false,S;
 function load(){
@@ -181,7 +237,7 @@ function load(){
     try{localStorage.setItem(KEY+'-damaged-'+Date.now(),t)}catch(e){}}
   return clean({climbs:[]});
 }
-const pack=()=>JSON.stringify({app:'boulder-log',version:2,...S});
+const pack=()=>JSON.stringify({app:'boulder-log',version:3,...S});
 function save(){
   if(demo)return true;
   try{localStorage.setItem(KEY,pack());return true}
@@ -189,7 +245,7 @@ function save(){
 }
 // Apply a change, and roll it back if it could not be stored.
 const ids=x=>[...x.climbs,...x.projects].map(c=>c.id);
-function commit(fn){const old=JSON.stringify(S),before=ids(S);fn();
+function commit(fn){const old=JSON.stringify(S),before=ids(S);fn();setLadder();
   const now=new Set(ids(S));S.gone=S.gone.filter(x=>!now.has(x)).concat(before.filter(x=>!now.has(x))).slice(-2000);
   if(!save()){S=JSON.parse(old);render();return false}cloudChanged();render();return true}
 
@@ -205,8 +261,32 @@ function sessions(cs=S.climbs,days=projectDays()){
 }
 function tally(cs){const m={};for(const c of cs){const x=m[c.g]||(m[c.g]={f:0,s:0});c.n===1?x.f++:x.s++}return m}
 
+/* ---------- project photos ---------- */
+// Kept in IndexedDB, because localStorage is too small. A photo never changes under its id: a new picture gets a new id.
+let pdb;
+const photoDb=()=>pdb||(pdb=new Promise((ok,no)=>{const q=indexedDB.open('boulder-log-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>{pdb=null;no(q.error)}}));
+const photoOp=async(mode,fn)=>{const d=await photoDb();return new Promise((ok,no)=>{const t=d.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const getPhoto=id=>photoOp('readonly',p=>p.get(id)),putPhoto=(id,buf)=>photoOp('readwrite',p=>p.put(buf,id));
+const photoIds=()=>S.projects.map(q=>q.ph).filter(Boolean);
+const shots=new Map(); // id -> object URL
+async function showPhotos(){for(const el of document.querySelectorAll('img[data-photo]:not([src])')){const id=el.dataset.photo;
+  try{if(!shots.has(id)){const b=await getPhoto(id);if(b)shots.set(id,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})))}}catch(e){}
+  if(shots.has(id)){el.src=shots.get(id);el.hidden=false}}}
+// Scaled down and saved again as JPEG, which also drops the location.
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const im=new Image();im.src=url;await im.decode();
+    const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.78));return await b.arrayBuffer()}
+  finally{URL.revokeObjectURL(url)}
+}
+const isJpeg=b=>{const u=new Uint8Array(b);return u[0]===255&&u[1]===216};
+// Photos no project uses any more go at the next start, so undo still works until then.
+async function tidyPhotos(){if(demo||!S.projects.length)return;const keep=new Set(photoIds());try{for(const id of await photoOp('readonly',p=>p.getAllKeys()))if(!keep.has(id))await photoOp('readwrite',p=>p.delete(id))}catch(e){}}
+
 /* ---------- charts ---------- */
-const KEYS='<div class="key"><span><i style="background:var(--flash)"></i>Flash</span><span><i style="background:var(--send)"></i>2 or more tries</span></div>';
+const KEYS='<div class="key"><span><i style="background:var(--flash)"></i>Flash</span><span><i style="background:var(--send)"></i>2+ tries</span></div>';
 const cap=(x,y,w,h,fill)=>{const r=Math.min(4,h,w/2);return`<path fill="${fill}" d="M${x} ${y+h}V${y+r}q0 ${-r} ${r} ${-r}H${x+w-r}q${r} 0 ${r} ${r}V${y+h}z"/>`};
 function columns(cs,mini,range,scale){
   const t=tally(cs),is=cs.map(c=>gi(c.g));
@@ -249,92 +329,105 @@ function trend(ss){
   o+=`<path d="${path('A')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path('T')}" fill="none" stroke="var(--send)" stroke-width="2" stroke-linejoin="round"/>${dots('A','var(--ink)')}${dots('T','var(--send)')}`;
   const dl=k=>monthly?fmt(k,{month:'short',year:'numeric'}):fmt(k,{day:'numeric',month:'short'});
   o+=t1===t0?`<text x="${X(pts[0].d)}" y="${H-4}" text-anchor="middle">${dl(pts[0].d)}</text>`:`<text x="${L}" y="${H-4}">${dl(pts[0].d)}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${dl(pts[pts.length-1].d)}</text>`;
-  return`<h2>Top and average grade per ${monthly?'month':'session'}</h2><div class="key"><span><i style="background:var(--send)"></i>Top</span><span><i style="background:var(--ink)"></i>Average (dashed)</span></div><p class="read" id="read" aria-live="polite">${pts[pts.length-1].label}</p><svg id="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Latest, ${pts[pts.length-1].label}" style="touch-action:pan-y">${o}</svg>`;
+  return`<h2>Grade per ${monthly?'month':'session'}</h2><div class="key"><span><i style="background:var(--send)"></i>Top</span><span><i style="background:var(--ink)"></i>Average</span></div><p class="read" id="read" aria-live="polite">${pts[pts.length-1].label}</p><svg id="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Latest, ${pts[pts.length-1].label}" style="touch-action:pan-y">${o}</svg>`;
 }
-function frequency(){
-  const start=k=>{const d=parse(k);if(freq==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);if(freq==='month')d.setDate(1);if(freq==='year')d.setMonth(0,1);return key(d)};
-  const count={};for(const s of sessions()){const k=start(s.d);count[k]=(count[k]||0)+1}
-  const bins=[],first=Object.keys(count).sort()[0];let d=parse(start(today()));
-  const size=freq==='week'?12:freq==='month'?12:6;
-  for(let i=0;i<size;i++){bins.unshift({k:key(d),n:count[key(d)]||0});freq==='week'?d.setDate(d.getDate()-7):freq==='month'?d.setMonth(d.getMonth()-1):d.setFullYear(d.getFullYear()-1)}
-  const done=bins.slice(0,-1).filter(b=>b.k>=first),mean=done.length?done.reduce((a,b)=>a+b.n,0)/done.length:null;
-  const W=360,H=130,base=H-20,step=W/size,bw=Math.min(26,step-4),max=Math.max(3,...bins.map(b=>b.n));let o='';
-  bins.forEach((b,i)=>{const x=i*step+(step-bw)/2,h=b.n/max*(base-20);
-    if(b.n)o+=cap(x,base-h,bw,h,'var(--send)')+`<text class="v" x="${x+bw/2}" y="${base-h-5}" text-anchor="middle">${b.n}</text>`;
-    const lab=freq==='week'?((size-1-i)%3===0?fmt(b.k,{day:'numeric',month:'short'}):''):freq==='month'?parse(b.k).toLocaleDateString('en-GB',{month:'short'}):b.k.slice(0,4);
-    o+=`<text x="${Math.min(W-14,Math.max(14,x+bw/2))}" y="${H-4}" text-anchor="middle">${lab}</text>`});
-  return`<h2>Sessions per ${freq}</h2>${seg('freq',[['week','Week'],['month','Month'],['year','Year']],freq)}<p class="read" style="margin:10px 0 4px">This ${freq}: ${bins[size-1].n}${mean!==null?`. Average ${mean.toFixed(1)} a ${freq}`:''}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bins.map(b=>b.k+': '+b.n).join(', ')}"><path d="M0 ${base+.5}H${W}" stroke="var(--line)"/>${o}</svg>`;
+const MONTHS=[...Array(12)].map((_,i)=>new Date(2026,i,1,12).toLocaleDateString('en-GB',{month:'long'}));
+const inPer=d=>per.mode==='all'||(+d.slice(0,4)===per.y&&(per.mode==='year'||+d.slice(5,7)===per.m+1));
+const perName=()=>per.mode==='all'?'All time':per.mode==='year'?String(per.y):MONTHS[per.m]+' '+per.y;
+const firstDay=()=>sessions().reduce((a,s)=>s.d<a?s.d:a,today());
+const perAt=()=>{const m=per.mode==='month',n=k=>m?+k.slice(0,4)*12+ +k.slice(5,7)-1:+k.slice(0,4);return{at:m?per.y*12+per.m:per.y,lo:n(firstDay()),hi:n(today())}};
+function periodPicker(){
+  const{at,lo,hi}=perAt(),arrow=(by,off,label,d)=>`<button class="icon" data-step="${by}" aria-label="${label}"${off?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  return`<div class="seg">${[['month','Month'],['year','Year'],['all','All']].map(([v,t])=>`<button data-mode="${v}" aria-pressed="${per.mode===v}">${t}</button>`).join('')}</div>${per.mode==='all'?'':`<div class="stepper">${arrow(-1,at<=lo,'Earlier','M14 6l-6 6 6 6')}<h2 aria-live="polite">${perName()}</h2>${arrow(1,at>=hi,'Later','M10 6l6 6-6 6')}</div>`}`;
 }
-const seg=(name,os,val)=>`<div class="seg">${os.map(([v,t])=>`<button data-seg="${name}" data-v="${v}" aria-pressed="${v===val}">${t}</button>`).join('')}</div>`;
+// Sessions per year, per month or per week of the month, depending on the period.
+function sessionChart(){
+  const ds=sessions().map(s=>s.d),mine=ds.filter(inPer),now=today(),b=[];
+  if(per.mode==='all')for(let y=+firstDay().slice(0,4);y<=+now.slice(0,4);y++)b.push([y,y,ds.filter(d=>+d.slice(0,4)===y).length]);
+  else if(per.mode==='year')MONTHS.forEach((t,i)=>b.push([t[0],t,mine.filter(d=>+d.slice(5,7)===i+1).length]));
+  else for(let d=1,end=new Date(per.y,per.m+1,0).getDate();d<=end;){ // weeks start on Monday
+    const e=Math.min(end,d+6-(new Date(per.y,per.m,d).getDay()+6)%7),t=d===e?String(d):d+'–'+e,a=d;b.push([t,t,mine.filter(k=>+k.slice(8)>=a&&+k.slice(8)<=e).length]);d=e+1}
+  const max=Math.max(3,...b.map(x=>x[2]));
+  let rate='';
+  if(mine.length&&per.mode!=='month'){ // sessions a week, from the first one in the period until its end or today
+    const end=per.mode==='all'?now:per.y+'-12-31',to=end<now?end:now,weeks=(parse(to)-parse(mine[mine.length-1]))/6048e5;if(weeks>=1)rate=(mine.length/weeks).toFixed(1)+' per week'}
+  return`<section><div class="row"><h2>Sessions</h2><span class="soft" style="font-size:15px">${rate}</span></div><div class="per" role="img" aria-label="${b.map(x=>x[1]+': '+x[2]).join(', ')}">${b.map(([t,,n])=>`<div>${n?`<b>${n}</b>`:''}<i style="height:${n/max*84}px"></i><span>${t}</span></div>`).join('')}</div></section>`;
+}
 
 /* ---------- screens ---------- */
-let tab='log',day=null,open=null,range='90',freq='week';
+let tab='log',day=null,open=null,per={mode:'year',y:+today().slice(0,4),m:0};
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const climbList=cs=>`<ul class="climbs">${cs.slice().sort((a,b)=>b.t-a.t).map(c=>`<li><button data-edit="${c.id}"><strong>${c.g}</strong><span style="color:inherit">${triesText(c.n)}${c.p||c.s?`<small>${[c.p?'Project':'',...(c.s||[])].filter(Boolean).join(', ')}</small>`:''}</span><span>Edit</span></button></li>`).join('')}</ul>`;
+const CHEV='<span aria-hidden="true">›</span>',thumb=q=>q.ph?`<img data-photo="${q.ph}" alt="" hidden>`:'';
+const climbList=cs=>`<ul class="climbs">${cs.slice().sort((a,b)=>b.t-a.t).map(c=>`<li><button data-edit="${c.id}"><strong>${c.g}</strong><span style="color:inherit">${triesText(c.n)}${c.p||c.s?`<small>${[c.p?'Project':'',...(c.s||[])].filter(Boolean).join(', ')}</small>`:''}</span>${CHEV}</button></li>`).join('')}</ul>`;
 const summary=(cs,d)=>{const pt=projectTries(d).filter(x=>!x.topped).reduce((a,x)=>a+x.n,0),p=pt?`${pt} project ${pt===1?'try':'tries'}`:'';
   return cs.length?`${plural(cs.length,'climb')}, top ${top(cs)}, average ${avg(cs)}${p?', '+p:''}`:p};
 const tries=n=>n===1?'1 try':n+' tries';
 const since=q=>{const days=new Set(q.log.map(l=>l.d)).size;return`${tries(sum(q.log))} in ${plural(days,'session')}`};
-const projectList=qs=>`<ul class="climbs">${qs.map(q=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project from '+fmt(q.log[0].d,{day:'numeric',month:'short'}))}<small>${since(q)}${q.s.length?'. '+q.s.join(', '):''}</small></span><span>Open</span></button></li>`).join('')}</ul>`;
+const projectList=qs=>`<ul class="climbs">${qs.map(q=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${projectName(q)}<small>${since(q)}${q.s.length?', '+q.s.join(', ').toLowerCase():''}</small></span>${thumb(q)}${CHEV}</button></li>`).join('')}</ul>`;
 const chips=(on=[])=>`<div class="chips" role="group" aria-label="Style, optional">${STYLES.map(x=>`<button data-style="${x}" aria-pressed="${on.includes(x)}">${x}</button>`).join('')}</div>`;
 const picked=()=>[...dlg.querySelectorAll('[data-style][aria-pressed=true]')].map(b=>b.dataset.style);
-const demoNote=()=>demo?'<div class="note">You are looking at example data. Nothing here is saved.<button class="textbtn" data-act="demo-off">Back to my own log</button></div>':'';
+const demoNote=()=>demo?'<div class="note">Example data<button class="textbtn" data-act="demo-off">Back to my log</button></div>':'';
+const LOG_PROJECTS=false; // true also lists open projects under the grades
 function viewLog(){
-  const d=day||today(),cs=S.climbs.filter(c=>c.d===d),t=tally(cs),lo=gi(S.settings.lo),hi=gi(S.settings.hi);
+  const d=day||today(),cs=S.climbs.filter(c=>c.d===d),t=tally(cs),lo=GRADES.indexOf(S.settings.lo),hi=GRADES.indexOf(S.settings.hi);
   const ps=openProjects(),sm=summary(cs,d);
   const due=!demo&&!C&&S.climbs.length>=25&&Date.now()-S.settings.backup>30*864e5;
-  return`${demoNote()}${!standalone()&&!demo?'<div class="note">Add this page to your Home Screen before you start logging: Share, then Add to Home Screen. Climbs logged here in the browser do not follow along to the app.</div>':''}
+  return`${demoNote()}${!standalone()&&!demo?'<div class="note">Add this page to your Home Screen first. Climbs logged in the browser stay in the browser.</div>':''}
   <div class="head"><h1>${d===today()?'Today':fmt(d)}</h1><div class="datewrap"><span class="textbtn" style="display:flex;align-items:center">Change day</span><input type="date" id="day" aria-label="Day to log climbs on" value="${d}" max="${today()}"></div></div>
   ${day&&day!==today()?'<button class="textbtn" data-act="today">Back to today</button>':''}
-  <p class="soft">${sm||'Tap the grade you just climbed.'}</p>
+  ${sm?`<p class="soft">${sm}</p>`:''}
   ${cs.length?`<div style="margin-top:8px">${columns(cs)}${KEYS}</div>`:''}
-  <div class="pad" style="${cs.length?'':'margin-top:22px'}">${LADDER.slice(lo,hi+1).map(g=>`<button class="hold${t[g]?' on':''}" data-grade="${g}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
-  ${ps.length?`<section><h2>Open projects</h2>${projectList(ps)}</section>`:''}
-  ${due?'<div class="note" style="margin-top:20px">Your climbs exist only on this phone. Automatic backup keeps a copy online.<button class="textbtn" data-act="cloud">Set up automatic backup</button><button class="textbtn" data-act="backup">Save a backup file</button></div>':''}
-  ${!demo&&C&&C.err?`<div class="note" style="margin-top:20px">Automatic backup has stopped. ${ERR[C.err]}<button class="textbtn" data-act="settings">Open settings</button></div>`:''}
+  <div class="pad" style="${cs.length?'':'margin-top:22px'}">${GRADES.slice(lo,hi+1).map(g=>`<button class="hold${t[g]?' on':''}" data-grade="${g}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
+  ${LOG_PROJECTS&&ps.length?`<section><h2>Projects</h2>${projectList(ps)}</section>`:''}
+  ${due?'<div class="note" style="margin-top:20px">Your climbs exist only on this phone.<button class="textbtn" data-act="cloud">Set up backup</button></div>':''}
+  ${!demo&&C&&C.err?`<div class="note" style="margin-top:20px">Backup stopped. ${ERR[C.err]}<button class="textbtn" data-act="settings">Settings</button></div>`:''}
   ${cs.length?`<section><h2>Climbs</h2>${climbList(cs)}</section>`:''}`;
 }
 function viewSessions(){
   if(open){const cs=S.climbs.filter(c=>c.d===open);
     const pt=projectTries(open);
-    if(cs.length||pt.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 12px">${summary(cs,open)}</p>${cs.length?columns(cs)+KEYS:''}${pt.length?`<section><h2>Project tries</h2><ul class="climbs">${pt.map(({q,n,topped})=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project')}<small>${tries(n)} this day${topped?', topped':''}</small></span><span>Open</span></button></li>`).join('')}</ul></section>`:''}<section>${cs.length?`<h2>Climbs</h2>${climbList(cs)}`:''}<button class="main" data-act="add-to">Add a climb to this session</button></section>`;
+    if(cs.length||pt.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 12px">${summary(cs,open)}</p>${cs.length?columns(cs)+KEYS:''}${pt.length?`<section><h2>Projects</h2><ul class="climbs">${pt.map(({q,n,topped})=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project')}<small>${tries(n)}${topped?', topped':''}</small></span>${thumb(q)}${CHEV}</button></li>`).join('')}</ul></section>`:''}<section>${cs.length?`<h2>Climbs</h2>${climbList(cs)}`:''}<button class="main" data-act="add-to">Add climb</button></section>`;
     open=null}
   const ss=sessions();
-  if(!ss.length)return`${demoNote()}<h1>Sessions</h1><p class="empty soft">Every day you log a climb shows up here as a session.</p>`;
+  if(!ss.length)return`${demoNote()}<h1>Sessions</h1><p class="empty soft">No sessions yet</p>`;
   const is=S.climbs.length?S.climbs.map(c=>gi(c.g)):[gi(S.settings.lo)],r=[Math.min(...is),Math.max(...is)];if(r[1]-r[0]<7)r[0]=Math.max(0,r[1]-7);if(r[1]-r[0]<7)r[1]=r[0]+7;
   const scale=Math.max(1,...ss.map(s=>Math.max(0,...Object.values(tally(s.climbs)).map(x=>x.f+x.s))));
   let o='',m='';
   for(const s of ss.slice(0,shown)){const k=s.d.slice(0,7);
     if(k!==m){m=k;const n=ss.filter(x=>x.d.startsWith(k)).length;o+=`<h2 style="margin-top:26px">${fmt(s.d,{month:'long',year:'numeric'})} <span class="soft" style="font-weight:500;font-size:15px">${plural(n,'session')}</span></h2>`}
     o+=`<button class="srow" data-open="${s.d}"><div><strong>${fmt(s.d)}</strong><span>${s.climbs.length?`${plural(s.climbs.length,'climb')}, top ${top(s.climbs)}<br>average ${avg(s.climbs)}`:summary([],s.d)}</span></div>${columns(s.climbs,true,r,scale)}</button>`}
-  return`${demoNote()}<h1>Sessions</h1><p class="soft" style="margin-top:4px">Small charts run from ${LADDER[r[0]]} to ${LADDER[r[1]]}, orange is flashed.</p>${o}${ss.length>shown?'<button class="plain" data-act="more">Show older sessions</button>':''}`;
+  return`${demoNote()}<h1>Sessions</h1>${S.climbs.length?KEYS:''}${o}${ss.length>shown?'<button class="plain" data-act="more">Show older</button>':''}`;
 }
 let shown=40;
 function styleStats(cs){
   const tagged=cs.filter(c=>c.s);if(!tagged.length)return'';
   const rows=STYLES.map(x=>[x,tagged.filter(c=>c.s.includes(x))]).filter(x=>x[1].length),max=Math.max(...rows.map(x=>x[1].length));
-  return`<section><h2>Styles</h2><p class="soft">${tagged.length} of ${plural(cs.length,'climb')} tagged</p>${KEYS}${rows.map(([x,a])=>{const f=a.filter(c=>c.n===1).length,w=n=>`calc((100% - 40px)*${(n/max).toFixed(4)})`;
+  return`<section><h2>Styles</h2>${rows.map(([x,a])=>{const f=a.filter(c=>c.n===1).length,w=n=>`calc((100% - 40px)*${(n/max).toFixed(4)})`;
     return`<div class="style-row"><div><b>${x}</b><span class="soft">top ${top(a)}, average ${avg(a)}</span></div><div class="bar" role="img" aria-label="${a.length} climbs, ${f} flashed">${f?`<i style="background:var(--flash);width:${w(f)}"></i>`:''}${a.length>f?`<i style="background:var(--send);width:${w(a.length-f)}"></i>`:''}<span>${a.length}</span></div></div>`}).join('')}</section>`;
 }
-function projectStats(cs){
-  const done=cs.filter(c=>c.p).sort((a,b)=>b.t-a.t).map(c=>S.projects.find(q=>q.id===c.p)).filter(Boolean),n=openProjects().length;
-  if(!done.length&&!n)return'';
-  return`<section><h2>Projects</h2><p class="soft">${done.length} topped in this period, ${n} open now</p>${done.length?projectList(done.slice(0,10)):''}</section>`;
-}
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
 function viewProgress(){
-  const head=`${demoNote()}<div class="head"><h1>Progress</h1><button class="textbtn" data-act="settings">Settings</button></div>`;
-  if(!S.climbs.length)return`${head}<p class="empty soft">Your grade pyramid and trends appear after your first climb.</p><button class="main" data-act="demo-on">Preview with example data</button>`;
-  let cs=S.climbs,days=projectDays();
-  if(range!=='all'){const d=parse(today());d.setDate(d.getDate()-Number(range)+1);const k=key(d);cs=cs.filter(c=>c.d>=k);days=days.filter(d=>d>=k)}
-  const ss=sessions(cs,days),fl=cs.filter(c=>c.n===1);
-  return`${head}${seg('range',[['30','30 days'],['90','90 days'],['365','1 year'],['all','All']],range)}
-  ${cs.length?`<dl class="facts"><div><dt>Max grade</dt><dd>${top(cs)}</dd></div><div><dt>Best flash</dt><dd>${top(fl)}</dd></div><div><dt>Climbs</dt><dd>${cs.length}</dd></div><div><dt>Sessions</dt><dd>${ss.length}</dd></div></dl>
-  <section><h2>Climbs per grade</h2>${KEYS}${pyramid(cs)}</section><section>${trend(ss.filter(s=>s.climbs.length))}</section>${styleStats(cs)}${projectStats(cs)}`:'<p class="empty soft">No climbs in this period. Pick a longer one.</p>'}
-  <section>${frequency()}</section>`;
+  const head=`${demoNote()}<div class="head"><h1>Progress</h1><button class="icon" data-act="settings" aria-label="Settings">${GEAR}</button></div>`;
+  if(!S.climbs.length&&!S.projects.length)return`${head}<p class="empty soft">No climbs yet</p><button class="main" data-act="demo-on">Show example data</button>`;
+  const cs=S.climbs.filter(c=>inPer(c.d)),ss=sessions(cs,projectDays().filter(inPer)),fl=cs.filter(c=>c.n===1);
+  return`${head}${periodPicker()}
+  ${cs.length?`<dl class="facts"><div><dt>Max</dt><dd>${top(cs)}</dd></div><div><dt>Flash</dt><dd>${top(fl)}</dd></div><div><dt>Climbs</dt><dd>${cs.length}</dd></div><div><dt>Sessions</dt><dd>${ss.length}</dd></div></dl>
+  <section><h2>Grades</h2>${KEYS}${pyramid(cs)}</section>`:'<p class="empty soft">No climbs</p>'}
+  ${ss.length?sessionChart():''}${cs.length?`<section>${trend(ss.filter(s=>s.climbs.length))}</section>${styleStats(cs)}`:''}`;
+}
+const projectName=q=>esc(q.name||'From '+fmt(q.log[0].d,{day:'numeric',month:'short'}));
+function viewProjects(){
+  const ps=openProjects(),done=S.climbs.filter(c=>c.p).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.t-a.t).map(c=>S.projects.find(q=>q.id===c.p)).filter(Boolean);
+  const card=q=>`<button data-project="${q.id}"><div class="pic">${q.ph?thumb(q):q.g}</div><strong>${projectName(q)}</strong><p class="soft"><span>${q.g}</span><span>${q.mv?doneMoves(q).length+' / '+q.mv:tries(sum(q.log))}</span></p></button>`;
+  return`${demoNote()}<div class="head"><h1>Projects</h1><button class="icon" data-act="new-project" aria-label="New project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div>
+  ${ps.length?`<div class="cards">${ps.map(card).join('')}</div>`:'<p class="empty soft">No open projects</p>'}
+  ${done.length?`<section><h2>Topped</h2>${projectList(done)}</section>`:''}`;
 }
 function render(){
-  app.innerHTML=({log:viewLog,sessions:viewSessions,progress:viewProgress})[tab]();
+  setLadder();
+  app.innerHTML=({log:viewLog,projects:viewProjects,sessions:viewSessions,progress:viewProgress})[tab]();
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  showPhotos();
 }
 const go=t=>{tab=t;render();scrollTo(0,0)};
 
@@ -343,49 +436,110 @@ let tt;
 function toast(msg,undo){const el=$('#toast');el.innerHTML='';const s=document.createElement('span');s.textContent=msg;el.append(s);
   if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{el.hidden=true;undo()};el.append(b)}
   el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?6000:3500)}
-function sheet(html){$('#toast').hidden=true;dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function sheet(html){$('#toast').hidden=true;dlg.innerHTML='<button class="x" data-close aria-label="Close">×</button>'+html;if(!dlg.open)dlg.showModal();dlg.scrollTo(0,0);showPhotos()}
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 function add(g,n,d,s=[]){const c={id:uid(),g,n,d,t:Date.now()};if(s.length)c.s=s;
   if(commit(()=>S.climbs.push(c)))toast(`${g} saved, ${n===1?'flash':n+' tries'}`,()=>commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))}
 const GRID=`${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="more" aria-label="11 or more">11+</button>`;
 function askTries(g){const d=day||today();
-  sheet(`<h2>${g}</h2><p class="soft">Style, if you want to tag it</p>${chips()}<p class="soft" style="margin-top:16px">How many tries did it take?</p><div class="tries"><button class="f" data-n="1">Flash</button>${GRID}</div><button class="plain" id="proj">Not topped yet, save as project</button><button class="plain" data-close>Cancel</button>`);
+  sheet(`<h2>${g}</h2><h3>Style</h3>${chips()}<h3>Tries</h3><div class="tries"><button class="f" data-n="1">Flash</button>${GRID}</div><button class="alt" id="proj" style="margin-top:20px">Save as project</button>`);
   dlg.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const s=picked();if(b.dataset.n==='more')return editSheet({g,n:11,d,s});dlg.close();add(g,+b.dataset.n,d,s)});
   $('#proj').onclick=()=>newProject(g,d,picked())}
-function stepper(id,label,v,min=1){return`<div class="field"><label for="${id}">${label}</label><div class="step"><button data-by="-1" data-for="${id}" aria-label="One less">−</button><input id="${id}" type="number" inputmode="numeric" min="${min}" max="999" value="${v}"><button data-by="1" data-for="${id}" aria-label="One more">+</button></div></div>`}
-const val=id=>{const e=$('#'+id);return Math.min(999,Math.max(+e.min,Math.round(+e.value)||+e.min))};
-dlg.addEventListener('click',e=>{const b=e.target.closest('[data-by]');if(!b)return;const el=$('#'+b.dataset.for);el.value=Math.min(999,Math.max(+el.min,val(el.id)+ +b.dataset.by))});
-const nameField=v=>`<label class="field col">Name or colour, optional<input id="pn" maxlength="40" autocomplete="off" placeholder="Blue one in the corner" value="${esc(v)}"></label>`;
-function newProject(g,d,s){
-  sheet(`<h2>New ${g} project</h2>${nameField('')}${stepper('pt','Tries so far',1)}<button class="main" id="ok">Save project</button><button class="plain" data-close>Cancel</button>`);
-  $('#ok').onclick=()=>{const q={id:uid(),g,name:$('#pn').value.trim(),s,t:Date.now(),log:[{d,n:val('pt')}]};dlg.close();
-    if(commit(()=>S.projects.push(q)))toast(`${g} project saved, ${tries(q.log[0].n)}`,()=>commit(()=>S.projects=S.projects.filter(x=>x.id!==q.id)))};
+function stepper(id,label,v,min=1,max=999){return`<div class="field"><label for="${id}">${label}</label><div class="step"><button data-by="-1" data-for="${id}" aria-label="One less">−</button><input id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${v}"><button data-by="1" data-for="${id}" aria-label="One more">+</button></div></div>`}
+const val=id=>{const e=$('#'+id);return Math.min(+e.max,Math.max(+e.min,Math.round(+e.value)||+e.min))};
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-by]');if(!b)return;const el=$('#'+b.dataset.for);el.value=Math.min(+el.max,Math.max(+el.min,val(el.id)+ +b.dataset.by))});
+// The photo part of a sheet. f.id is the chosen photo; changed() runs after each change.
+function photoField(f,changed=()=>{}){
+  const box=$('#phf');if(!box)return;
+  const pick=(text,cls)=>`<label class="${cls} pick">${text}<input type="file" accept="image/*" aria-label="${text}"></label>`;
+  box.innerHTML=f.id?`<button class="shot" aria-label="Enlarge photo"><img data-photo="${f.id}" alt="Photo of the boulder" hidden></button>${f.edit?`<div class="two">${pick('Change photo','plain')}<button class="plain danger" id="phx">Remove photo</button></div>`:''}`:pick('Add photo','alt');
+  const sb=box.querySelector('.shot'),inp=box.querySelector('input'),rm=$('#phx');
+  if(sb)sb.onclick=()=>sb.classList.toggle('big');if(rm)rm.onclick=()=>{f.id='';photoField(f,changed);changed()};
+  if(inp)inp.onchange=async()=>{const file=inp.files[0];if(!file)return;
+    let buf;try{buf=await shrink(file)}catch(e){return box.isConnected&&toastIn('That picture could not be opened.')}
+    const id=uid();try{await putPhoto(id,buf)}catch(e){return box.isConnected&&toastIn('Photo not saved. The phone storage is full or blocked.')}
+    if(!box.isConnected)return;f.id=id;photoField(f,changed);changed()};
+  showPhotos();
 }
+const setPhoto=(q,id)=>{if((q.ph||'')!==(id||''))delete q.pts;if(id)q.ph=id;else delete q.ph};
+const nameField=v=>`<label class="field col">Description<input id="pn" maxlength="40" autocomplete="off" value="${esc(v)}"></label>`;
+function newProject(g,d,s){ // without a grade when it starts from the Projects tab
+  sheet(`<h2>${g?g+' project':'New project'}</h2>${g?'':`<label class="field">Grade<select id="eg">${gradeOptions('6C')}</select></label>`}${nameField('')}<div id="phf"></div>${g?'':`<h3>Style</h3>${chips()}`}${stepper('pt','Tries',1)}<button class="main" id="ok">Save</button>`);
+  const f={edit:true};photoField(f);
+  $('#ok').onclick=()=>{const q={id:uid(),g:g||$('#eg').value,name:$('#pn').value.trim(),s:g?s:picked(),t:Date.now(),log:[{d,n:val('pt')}]};setPhoto(q,f.id);dlg.close();
+    if(commit(()=>S.projects.push(q)))toast(`${q.g} project saved, ${tries(q.log[0].n)}`,()=>commit(()=>S.projects=S.projects.filter(x=>x.id!==q.id)))};
+}
+// Save how many moves the project has and which are done. Moves that are new go to day d.
+function setMoves(q,d,mv,sel){
+  for(const l of q.log){const m=(l.m||[]).filter(x=>x<=mv&&sel.has(x));if(m.length)l.m=m;else delete l.m}
+  const had=new Set(doneMoves(q)),fresh=[...sel].filter(x=>x<=mv&&!had.has(x));
+  if(fresh.length){if(!q.log.some(l=>l.d===d))logTries(q,d,1);const l=q.log.find(l=>l.d===d);l.m=[...(l.m||[]),...fresh].sort((a,b)=>a-b)}
+  if(mv)q.mv=mv;else delete q.mv;
+}
+const ranges=m=>{const o=[];for(const x of m){const l=o[o.length-1];if(l&&l[1]===x-1)l[1]=x;else o.push([x,x])}return o.map(([a,b])=>a===b?a:b===a+1?a+', '+b:a+'–'+b).join(', ')};
 function logTries(q,d,n){const l=q.log.find(x=>x.d===d);if(l)l.n=Math.min(999,l.n+n);else q.log.push({d,n});q.log.sort((a,b)=>a.d<b.d?-1:1);q.t=Date.now()}
+// Without a photo: how many moves in total after each session.
+function steps(q){if(q.pts||!q.mv||q.log.length<2)return'';let n=0;const b=q.log.slice(-12).map(l=>l);n=doneMoves({log:q.log.slice(0,-12)}).length;
+  return`<div class="per" style="height:110px" aria-hidden="true">${b.map(l=>{n+=(l.m||[]).length;return`<div><b>${n}</b><i style="height:${n/q.mv*66}px"></i><span>${fmt(l.d,{day:'numeric',month:'numeric'})}</span></div>`}).join('')}</div>`}
 function projectSheet(id){
-  const q=S.projects.find(x=>x.id===id);if(!q)return;const climb=S.climbs.find(c=>c.p===id),d=day||today(),old=JSON.stringify(q);
-  const back=()=>{S.projects=S.projects.map(x=>x.id===id?JSON.parse(old):x)};
-  sheet(`<h2>${q.g}${q.name?' '+esc(q.name):' project'}</h2><p class="soft">${since(q)}${climb?', topped '+fmt(climb.d):''}${q.s.length?'. '+q.s.join(', '):''}</p>
-  ${climb?'':`${stepper('pt',d===today()?'Tries today':'Tries on '+fmt(d),1)}<button class="main" id="top">Topped it</button><button class="plain" id="not">Not yet, save tries</button>`}
-  <h3 style="margin:18px 0 0;font-size:16px">Tries so far</h3><ul class="climbs">${q.log.slice().reverse().map(l=>`<li style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>${fmt(l.d)}</span><span>${tries(l.n)}</span></li>`).join('')}</ul>
-  <button class="plain" id="ped">Edit project</button><button class="plain" data-close>Close</button>`);
+  const q=S.projects.find(x=>x.id===id);if(!q)return;const climb=S.climbs.find(c=>c.p===id);let old=JSON.stringify(q),d=tab==='log'&&day||today(),mv=q.mv||0;const had=new Set(doneMoves(q)),sel=new Set(had);
+  const back=()=>{S.projects=S.projects.map(x=>{if(x.id!==id)return x;const o=JSON.parse(old);setPhoto(o,x.ph);if(!o.pts&&x.pts){o.pts=x.pts;o.mv=Math.max(o.mv||0,x.mv)}return o})};
+  sheet(`<h2>${q.g}${q.name?' '+esc(q.name):' project'}</h2><p class="soft">${since(q)}${q.s.length?', '+q.s.join(', ').toLowerCase():''}${climb?'<br>Topped '+fmt(climb.d):''}</p><div id="phf"></div>
+  ${climb?'':`<div class="row" style="margin-top:18px"><h3 style="margin:0" id="pdn"></h3><div class="datewrap"><span class="textbtn" style="display:flex;align-items:center">Change day</span><input type="date" id="pd" aria-label="Day" value="${d}" max="${today()}"></div></div>
+  <div id="mvs"></div>${stepper('pt','Tries',1,0)}<button class="main" id="top">Topped</button><button class="alt" id="not">Save</button>`}
+  ${q.log.length>1||had.size?`<h3>Sessions</h3>${steps(q)}<ul class="climbs hist">${q.log.slice().reverse().map(l=>`<li><span>${fmt(l.d)}</span><span class="soft">${tries(l.n)}</span>${l.m?`<b>${q.pts?(l.m.length>1?'Moves ':'Move ')+ranges(l.m):'+'+plural(l.m.length,'move')}</b>`:''}</li>`).join('')}</ul>`:''}
+  <button class="plain" id="ped">Edit</button>`);
+  const mine=()=>S.projects.find(x=>x.id===id);let pts=(q.pts||[]).map(p=>p.slice()),edit=false;
+  const f={id:q.ph},photo=()=>{if(!f.id)return photoField(f,()=>{pts=[];commit(()=>setPhoto(mine(),f.id));photo();draw()});
+    $('#phf').innerHTML=`<div class="topo"><img data-photo="${f.id}" alt="Photo of the boulder" hidden><div id="pins"></div></div>${climb?'':'<div class="two"><button class="plain" id="mark"></button><button class="plain" id="unpin">Undo</button></div>'}`;
+    const box=$('.topo'),at=e=>{const r=box.getBoundingClientRect(),c=v=>Math.round(Math.min(100,Math.max(0,v))*10)/10;return[c((e.clientX-r.left)/r.width*100),c((e.clientY-r.top)/r.height*100)]};
+    let drag=-1;
+    box.onpointerdown=e=>{const b=e.target.closest('.pin');if(edit&&b){drag=+b.dataset.m-1;box.setPointerCapture(e.pointerId)}};
+    box.onpointermove=e=>{if(drag<0)return;pts[drag]=at(e);const b=box.querySelectorAll('.pin')[drag];b.style.left=pts[drag][0]+'%';b.style.top=pts[drag][1]+'%'};
+    box.onpointercancel=()=>{if(drag>=0){drag=-1;keep()}};
+    let moved=false;box.onpointerup=()=>{moved=drag>=0;if(moved){drag=-1;keep()}};
+    box.onclick=e=>{const b=e.target.closest('.pin');
+      if(edit){if(moved||b||pts.length>=MAXMV){moved=false;return}pts.push(at(e));mv=Math.max(mv,pts.length);keep();return draw()}
+      if(b&&!climb)return toggle(+b.dataset.m);box.classList.toggle('big')};
+    if(climb)return;
+    $('#mark').onclick=()=>{edit=!edit;draw()};
+    $('#unpin').onclick=()=>{if(mv===pts.length){sel.delete(mv);had.delete(mv);mv--}pts.pop();keep();draw()}};
+  // Where the moves sit is saved at once. Which ones are done is saved with the tries.
+  const keep=()=>{commit(()=>{const x=mine();if(pts.length)x.pts=pts.map(p=>p.slice());else delete x.pts;setMoves(x,d,mv,new Set(doneMoves(x).filter(m=>m<=mv)))});old=JSON.stringify(mine())};
+  const toggle=m=>{sel.has(m)?sel.delete(m):sel.add(m);draw();const b=$(`.pin[data-m="${m}"]`);if(b)b.focus({preventScroll:true})};
+  const draw=()=>{const box=$('.topo');
+    if(box){box.classList.toggle('edit',edit);$('#pins').innerHTML=pts.map((p,i)=>{const m=i+1,on=sel.has(m);return`<button class="pin${on?' on':''}${on&&!had.has(m)?' new':''}" data-m="${m}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Move ${m}" aria-pressed="${on}"><span>${m}</span></button>`}).join('');
+      if(!climb){$('#mark').textContent=edit?'Done':'Mark moves';$('#unpin').hidden=!edit||!pts.length}showPhotos()}
+    const el=$('#mvs');if(!el)return;
+    // The counter stands in for the photo, and for moves that are not on it yet.
+    el.innerHTML=box&&pts.length>=mv?(mv?`<div class="field"><span>Moves</span><b id="mvn">${sel.size} / ${mv}</b></div>`:''):`<div class="field"><span>Moves</span><div class="step"><button id="m0" aria-label="One move less">−</button><b id="mvn" aria-live="polite">${sel.size}</b><button id="m1" aria-label="One move more">+</button><label class="of">/ <input id="mt" type="number" inputmode="numeric" min="0" max="${MAXMV}" value="${mv}" aria-label="Moves in total"></label></div></div>`;
+    if(!$('#m1'))return;
+    $('#m1').onclick=()=>{let m=1;while(sel.has(m))m++;if(m>MAXMV)return;sel.add(m);mv=Math.max(mv,m);draw();$('#m1').focus({preventScroll:true})};
+    $('#m0').onclick=()=>{const a=[...sel].sort((a,b)=>had.has(a)-had.has(b)||b-a);if(a.length)sel.delete(a[0]);draw();$('#m0').focus({preventScroll:true})};
+    $('#mt').onchange=()=>{mv=Math.max(pts.length,val('mt'));for(const m of[...sel])if(m>mv)sel.delete(m);draw()}};
+  photo();draw();
   $('#ped').onclick=()=>editProject(id);
   if(climb)return;
-  $('#not').onclick=()=>{const n=val('pt');dlg.close();if(commit(()=>logTries(S.projects.find(x=>x.id===id),d,n)))toast(`${tries(n)} added to ${q.g} project`,()=>commit(back))};
-  $('#top').onclick=()=>{const n=val('pt'),c={id:uid(),g:q.g,d,t:Date.now(),p:id};if(q.s.length)c.s=q.s.slice();dlg.close();
-    if(commit(()=>{const x=S.projects.find(x=>x.id===id);logTries(x,d,n);c.n=Math.min(999,Math.max(2,sum(x.log)));S.climbs.push(c)}))
+  const dayName=()=>{$('#pdn').textContent=d===today()?'Today':fmt(d)};dayName();
+  $('#pd').onchange=e=>{const v=e.target.value;if(v){d=v>today()?today():v;e.target.value=d;dayName()}};
+  $('#not').onclick=()=>{const n=val('pt'),fresh=[...sel].filter(x=>!had.has(x)).length;
+    if(!n&&!fresh&&sel.size===had.size&&mv===(q.mv||0))return dlg.close();
+    dlg.close();if(commit(()=>{const x=mine();if(n)logTries(x,d,n);setMoves(x,d,mv,sel)}))toast(`${q.g} project saved`+(fresh?`, ${plural(fresh,'new move')}`:n?', '+tries(n):''),()=>commit(back))};
+  $('#top').onclick=()=>{const n=Math.max(1,val('pt')),c={id:uid(),g:q.g,d,t:Date.now(),p:id};if(q.s.length)c.s=q.s.slice();dlg.close();
+    if(commit(()=>{const x=mine();logTries(x,d,n);setMoves(x,d,mv,new Set([...Array(mv)].map((_,i)=>i+1)));c.n=Math.min(999,Math.max(2,sum(x.log)));S.climbs.push(c)}))
       toast(`${q.g} project topped, ${c.n} tries`,()=>commit(()=>{S.climbs=S.climbs.filter(x=>x.id!==c.id);back()}))};
 }
 function editProject(id){
   const q=S.projects.find(x=>x.id===id),climb=S.climbs.find(c=>c.p===id);
-  sheet(`<h2>Edit project</h2><label class="field">Grade<select id="eg">${LADDER.map(g=>`<option${g===q.g?' selected':''}>${g}</option>`).join('')}</select></label>${nameField(q.name)}${chips(q.s)}
-  <div style="margin-top:10px">${q.log.map((l,i)=>stepper('l'+i,fmt(l.d),l.n,0)).join('')}</div><p class="soft" style="margin-top:8px;font-size:14px">Set a day to 0 to remove it.</p>
-  <button class="main" id="ok">Save project</button><button class="plain danger" id="del">Delete project</button><button class="plain" data-close>Cancel</button>`);
-  $('#ok').onclick=()=>{const log=q.log.map((l,i)=>({d:l.d,n:val('l'+i)})).filter(l=>l.n);
+  sheet(`<h2>Edit project</h2><label class="field">Grade<select id="eg">${gradeOptions(q.g)}</select></label>${nameField(q.name)}<div id="phf"></div><h3>Style</h3>${chips(q.s)}
+  <h3>Tries</h3><div>${q.log.map((l,i)=>stepper('l'+i,fmt(l.d),l.n,0)).join('')}</div>
+  <button class="main" id="ok">Save</button><button class="plain danger" id="del">Delete project</button>`);
+  const f={id:q.ph,edit:true};photoField(f);
+  $('#ok').onclick=()=>{const log=q.log.map((l,i)=>({...l,n:val('l'+i)})).filter(l=>l.n);
     if(!log.length)return toastIn('A project needs at least one try. Delete it instead if you want it gone.');
     const g=$('#eg').value,name=$('#pn').value.trim(),s=picked();dlg.close();
-    if(commit(()=>{Object.assign(S.projects.find(x=>x.id===id),{g,name,s,log});
+    if(commit(()=>{const x=S.projects.find(x=>x.id===id);Object.assign(x,{g,name,s,log});setPhoto(x,f.id);
       const c=S.climbs.find(c=>c.p===id);if(c){c.g=g;c.n=Math.min(999,Math.max(2,sum(log)));if(s.length)c.s=s.slice();else delete c.s}}))toast('Project saved')};
   $('#del').onclick=()=>{dlg.close();const copy=JSON.parse(JSON.stringify(q)),cid=climb&&climb.id;
     if(commit(()=>{S.projects=S.projects.filter(x=>x.id!==id);const c=S.climbs.find(c=>c.id===cid);if(c)delete c.p}))
@@ -393,28 +547,27 @@ function editProject(id){
 }
 function editSheet(c){
   sheet(`<h2>${c.id?'Edit climb':'Add climb'}</h2>
-  <label class="field">Grade<select id="eg">${LADDER.map(g=>`<option${g===c.g?' selected':''}>${g}</option>`).join('')}</select></label>
+  <label class="field">Grade<select id="eg">${gradeOptions(c.g)}</select></label>
   ${stepper('en','Tries',c.n)}
   <label class="field">Day<input id="ed" type="date" value="${c.d}" max="${today()}"></label>
-  ${chips(c.s)}
-  <button class="main" id="ok">Save climb</button>${c.id?'<button class="plain danger" id="del">Delete climb</button>':''}<button class="plain" data-close>Cancel</button>`);
+  <h3>Style</h3>${chips(c.s)}
+  <button class="main" id="ok">Save</button>${c.id?'<button class="plain danger" id="del">Delete climb</button>':''}`);
   $('#ok').onclick=()=>{const g=$('#eg').value,n=val('en'),d=$('#ed').value||c.d,s=picked();dlg.close();
     if(!c.id)return add(g,n,d,s);
     if(commit(()=>{const x=S.climbs.find(x=>x.id===c.id);Object.assign(x,{g,n,d});if(s.length)x.s=s;else delete x.s}))toast('Climb saved')};
   if(c.id)$('#del').onclick=()=>{const old={...c};dlg.close();if(commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))toast(S.projects.some(q=>q.id===c.p)?'Climb deleted, project is open again':'Climb deleted',()=>commit(()=>S.climbs.push(old)))};
 }
 function settings(){
-  const op=(v)=>LADDER.map(g=>`<option${g===v?' selected':''}>${g}</option>`).join('');
   sheet(`<h2>Settings</h2>
-  <label class="field">Easiest grade button<select id="lo">${op(S.settings.lo)}</select></label>
-  <label class="field">Hardest grade button<select id="hi">${op(S.settings.hi)}</select></label>
-  <h3 style="margin:20px 0 4px;font-size:17px">Automatic backup</h3>
-  ${C?`<p id="cstat">${cloudText()}</p><button class="main" data-act="cloud-now">Back up now</button><button class="plain" data-act="cloud-off">Turn off automatic backup</button>`:'<p class="soft">Off. Your climbs exist only on this phone. Turn this on to keep a copy in a private GitHub repository.</p><button class="main" data-act="cloud">Set up automatic backup</button>'}
-  <h3 style="margin:20px 0 4px;font-size:17px">Backup file</h3><p class="soft">${S.settings.backup?'Last saved '+new Date(S.settings.backup).toLocaleDateString('en-GB')+'.':'None saved yet.'}</p>
+  <label class="field">Easiest grade<select id="lo">${gradeOptions(S.settings.lo)}</select></label>
+  <label class="field">Hardest grade<select id="hi">${gradeOptions(S.settings.hi)}</select></label>
+  <h3>Backup</h3>
+  ${C?`<p id="cstat" class="soft">${cloudText()}</p><button class="main" data-act="cloud-now">Back up now</button><button class="plain" data-act="cloud-off">Turn off</button>`:'<p class="soft">Off</p><button class="main" data-act="cloud">Set up backup</button>'}
+  <h3>Files</h3>
   <button class="plain" data-act="backup">Save backup file</button>
-  <button class="plain" data-act="restore">Restore from backup file</button>
-  <button class="plain" data-act="csv">Export for Excel or Sheets (CSV)</button>
-  <button class="plain" data-close>Close</button>`);
+  <button class="plain" data-act="restore">Restore backup file</button>
+  <button class="plain" data-act="csv">Export CSV</button>
+  `);
   const ch=()=>{const a=$('#lo').value,b=$('#hi').value;if(gi(a)>=gi(b)){toastIn('The hardest grade must be above the easiest.');$('#lo').value=S.settings.lo;$('#hi').value=S.settings.hi;return}commit(()=>{S.settings.lo=a;S.settings.hi=b})};
   $('#lo').onchange=ch;$('#hi').onchange=ch;
 }
@@ -424,13 +577,18 @@ async function send(name,type,text){
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true;
 }
+// The backup file holds the photos too.
+async function packAll(){const o=JSON.parse(pack()),photos={};for(const id of photoIds())try{const b=await getPhoto(id);if(b)photos[id]=bytes64(new Uint8Array(b))}catch(e){}
+  return JSON.stringify({...o,photos})}
+async function unpackPhotos(raw,c){for(const q of c.projects){const t=q.ph&&raw.photos&&raw.photos[q.ph];if(typeof t!=='string')continue;
+  try{const b=Uint8Array.from(atob(t),x=>x.charCodeAt(0)).buffer;if(isJpeg(b)&&!await getPhoto(q.ph))await putPhoto(q.ph,b)}catch(e){}}}
 async function backup(){
   if(demo)return toastOut('This is example data, so there is nothing to back up.');
-  if(await send(`boulder-log-${today()}.json`,'application/json',pack())){commit(()=>S.settings.backup=Date.now());toastOut('Backup saved')}
+  if(await send(`boulder-log-${today()}.json`,'application/json',await packAll())){commit(()=>S.settings.backup=Date.now());toastOut('Backup saved')}
 }
 const toastOut=m=>{if(dlg.open)dlg.close();toast(m)};
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let c=null;try{c=clean(JSON.parse(await f.text()))}catch(x){}
+  let c=null;try{const raw=JSON.parse(await f.text());c=clean(raw);if(c)await unpackPhotos(raw,c)}catch(x){}
   if(!c)return toastOut('That file is not a Boulder log backup.');
   if(demo){demo=false;S=load()}
   let got;if(commit(()=>{got=merge(c)}))toastOut(got.climbs+got.projects?restored(got):'Everything in that backup is already here')};
@@ -443,7 +601,7 @@ const restored=x=>[x.climbs&&plural(x.climbs,'climb'),x.projects&&plural(x.proje
 
 /* ---------- automatic backup to a private GitHub repository ---------- */
 // C holds the connection: repo, access key, file version, last success. It stays on this phone and never goes into a backup.
-const ERR={key:'GitHub no longer accepts the access key. Turn automatic backup off and set it up again with a new key.',
+const ERR={key:'GitHub no longer accepts the access key. Turn backup off and set it up again with a new key.',
   repo:'The repository can\'t be found. Check its name, and that the access key covers it.',
   write:'The access key can\'t write to the repository. It needs Contents set to "Read and write".',
   file:'The backup file on GitHub can\'t be read, so it was left alone.',
@@ -459,7 +617,7 @@ async function gh(c,path,opt={}){
   if(res.status===429||res.status>=500||(res.status===403&&(res.headers.get('x-ratelimit-remaining')==='0'||res.headers.has('retry-after'))))throw fail('later');
   return res;
 }
-const b64=t=>{const u=new TextEncoder().encode(t);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+const b64=t=>bytes64(new TextEncoder().encode(t)),bytes64=u=>{let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
 async function pull(c){ // null when there is no backup file yet
   const res=await gh(c,'/contents/'+FILE);if(res.status===404)return null;if(!res.ok)throw fail(res.status===403?'write':'later');
   const {sha}=await res.json(),raw=await gh(c,'/git/blobs/'+sha,{accept:'application/vnd.github.raw+json'});if(!raw.ok)throw fail('later');
@@ -477,11 +635,28 @@ async function upload(c,keepalive){
   if(res.status===404)throw fail('repo');if(res.status===403)throw fail('write');if(!res.ok)throw fail('later');
   c.sha=(await res.json()).content.sha;
 }
+// Each photo is its own file, sent once. Photos missing on this phone are fetched.
+const lost=new Set();
+async function syncPhotos(c){
+  c.up=Array.isArray(c.up)?c.up:[];let got=false;
+  for(const id of photoIds()){
+    if(C!==c||demo)return;const path='/contents/photos/'+id+'.jpg',here=await getPhoto(id).catch(()=>null),signal=AbortSignal.timeout?AbortSignal.timeout(6e4):undefined;
+    if(!here){if(lost.has(id))continue;
+      const res=await gh(c,path,{accept:'application/vnd.github.raw+json',signal});if(res.status===404){lost.add(id);continue}if(!res.ok)throw fail('later');
+      const b=await res.arrayBuffer();if(!isJpeg(b)){lost.add(id);continue}await putPhoto(id,b);got=true}
+    else if(!c.up.includes(id)){
+      const res=await gh(c,path,{method:'PUT',signal,body:JSON.stringify({message:'Photo',content:bytes64(new Uint8Array(here))})});
+      if(res.status===404)throw fail('repo');if(res.status===403)throw fail('write');if(!res.ok&&res.status!==422)throw fail('later')} // 422: already there
+    else continue;
+    c.up.push(id);if(C===c)keepC();
+  }
+  if(got)showPhotos();
+}
 function push(keepalive){
   if(busy)return busy;if(!C||demo)return Promise.resolve();
   clearTimeout(timer);const c=C,at=rev,had=C.err;
   return busy=(async()=>{
-    try{await upload(c,keepalive);c.err='';c.last=Date.now();if(rev===at)c.dirty=false}
+    try{await upload(c,keepalive);c.err='';c.last=Date.now();await syncPhotos(c);if(rev===at)c.dirty=false}
     catch(e){if(ERR[e.code])c.err=e.code;c.dirty=true}
     busy=null;if(C!==c)return;keepC();
     if(c.dirty&&!c.err&&!document.hidden)timer=setTimeout(push,rev===at?6e4:1500);
@@ -490,17 +665,17 @@ function push(keepalive){
   })();
 }
 function cloudChanged(){if(demo||!C)return;rev++;C.dirty=true;keepC();clearTimeout(timer);timer=setTimeout(push,1500)}
-const cloudText=()=>C.err?'Stopped. '+ERR[C.err]:`On, saving to ${C.repo}. ${C.last?'Last saved '+new Date(C.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}${C.dirty?' Newer changes are waiting for a connection.':''}`;
+const cloudText=()=>C.err?'Stopped. '+ERR[C.err]:`${C.last?'Last saved '+new Date(C.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'On'}${C.dirty?'. Newer changes are waiting.':''}`;
 function cloudSheet(){
   if(demo)return toastOut('Go back to your own log first.');
   const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
-  sheet(`<h2>Automatic backup</h2><p class="soft">Every change is saved to a private GitHub repository. You set this up once, in about five minutes.</p>
-  <ol class="steps"><li><a target="_blank" rel="noopener" href="https://github.com/new?name=boulder-log-backup&visibility=private">Create the repository</a>. Keep it set to Private.</li>
-  <li><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Boulder+log+backup&contents=write&expires_in=none">Create an access key</a>. Under Repository access, choose "Only select repositories" and pick boulder-log-backup. Then generate the key and copy it.</li>
-  <li>Paste the key here.</li></ol>
+  sheet(`<h2>Set up backup</h2>
+  <ol class="steps"><li><a target="_blank" rel="noopener" href="https://github.com/new?name=boulder-log-backup&visibility=private">Create a private repository</a></li>
+  <li><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Boulder+log+backup&contents=write&expires_in=none">Create an access key</a>. Choose "Only select repositories", pick boulder-log-backup, then copy the key.</li>
+  <li>Paste the key below</li></ol>
   <label class="field col">Repository<input id="cr" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" value="${owner?esc(owner)+'/boulder-log-backup':''}" placeholder="yourname/boulder-log-backup"></label>
   <label class="field col">Access key<input id="ck" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-  <button class="main" id="ok">Turn on backup</button><button class="plain" data-close>Cancel</button>`);
+  <button class="main" id="ok">Turn on</button>`);
   $('#ok').onclick=async()=>{
     const repo=$('#cr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token=$('#ck').value.trim(),ok=$('#ok');
     if(!/^[\w-]+\/[\w.-]+$/.test(repo))return toastIn('Write the repository as yourname/boulder-log-backup.');
@@ -511,18 +686,18 @@ function cloudSheet(){
       const res=await gh(c,'');if(!res.ok)throw fail('repo');if((await res.json()).private!==true)throw fail('open');
       const r=await pull(c);let got={climbs:0,projects:0};
       if(r){c.sha=r.sha;if(!commit(()=>{got=merge(r.data,S.gone)}))return dlg.close()}
-      await upload(c);c.last=Date.now();C=c;
+      await upload(c);c.last=Date.now();c.dirty=photoIds().length>0;C=c;
       if(!keepC()){C=null;throw fail('later')}
-      toastOut(got.climbs+got.projects?`Backup is on, ${restored(got)}`:'Automatic backup is on');render();
-    }catch(e){if(!ok.isConnected)return;ok.disabled=false;ok.textContent='Turn on backup';toastIn(e.code==='key'?'GitHub did not accept that access key. Copy it again.':ERR[e.code]||'Could not reach GitHub. Check your connection and try again.');dlg.scrollTo(0,0)}
+      toastOut(got.climbs+got.projects?`Backup is on, ${restored(got)}`:'Backup is on');render();if(c.dirty)push();
+    }catch(e){if(!ok.isConnected)return;ok.disabled=false;ok.textContent='Turn on';toastIn(e.code==='key'?'GitHub did not accept that access key. Copy it again.':ERR[e.code]||'Could not reach GitHub. Check your connection and try again.');dlg.scrollTo(0,0)}
   };
 }
 
 function demoData(){ // made-up sessions, never stored
   let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,climbs=[];
-  for(let i=230;i>=0;i--){if(r()>(i?.3:0)&&i)continue;const d=parse(today());d.setDate(d.getDate()-i);const mid=5.6+(230-i)/115,n=9+Math.floor(r()*9);
-    for(let j=0;j<n;j++){const x=Math.max(2,Math.min(13,Math.round(mid+(r()+r()+r()-1.5)*3.6))),h=x-mid;climbs.push({id:uid()+j,g:LADDER[x],n:r()<.72-h*.2?1:2+Math.floor(r()*Math.max(1,3+h*2)),d:key(d),t:+d+j,s:r()<.7?[STYLES[Math.floor(r()*3)],STYLES[3+Math.floor(r()*3)]].slice(0,r()<.5?1:2):[]})}}
-  const ago=n=>{const d=parse(today());d.setDate(d.getDate()-n);return key(d)},done=climbs.filter(c=>c.n>4).pop(),projects=[{id:'demo1',g:'7A+',name:'Blue one in the corner',s:['Overhang','Crimpy'],log:[{d:ago(9),n:6},{d:ago(2),n:4}]}];
+  for(let i=230;i>=0;i--){if(r()>(i?.3:0)&&i)continue;const d=parse(today());d.setDate(d.getDate()-i);const mid=3.6+(230-i)/115,n=9+Math.floor(r()*9);
+    for(let j=0;j<n;j++){const x=Math.max(1,Math.min(11,Math.round(mid+(r()+r()+r()-1.5)*3.6))),h=x-mid;climbs.push({id:uid()+j,g:GRADES[x],n:r()<.72-h*.2?1:2+Math.floor(r()*Math.max(1,3+h*2)),d:key(d),t:+d+j,s:r()<.7?[STYLES[Math.floor(r()*3)],STYLES[3+Math.floor(r()*3)]].slice(0,r()<.5?1:2):[]})}}
+  const ago=n=>{const d=parse(today());d.setDate(d.getDate()-n);return key(d)},done=climbs.filter(c=>c.n>4).pop(),projects=[{id:'demo1',g:'7A+',name:'Blue one in the corner',s:['Overhang','Crimpy'],mv:12,log:[{d:ago(9),n:6,m:[1,2,3,4,9]},{d:ago(2),n:4,m:[5,6,10]}]}];
   if(done){done.p='demo2';projects.push({id:'demo2',g:done.g,name:'Yellow one by the door',s:done.s,log:[{d:done.d,n:done.n}]})}
   return clean({climbs,projects});
 }
@@ -536,21 +711,24 @@ document.addEventListener('click',e=>{
   if(x.project)return projectSheet(x.project);
   if(x.edit)return editSheet({...S.climbs.find(c=>c.id===x.edit)});
   if(x.open){open=x.open;render();return scrollTo(0,0)}
-  if(x.seg){x.seg==='freq'?freq=x.v:range=x.v;return render()}
+  if(x.mode){if(x.mode==='month'&&per.mode!=='month'){const t=today(),l=sessions().map(s=>s.d).find(d=>+d.slice(0,4)===per.y)||t;per.m=+l.slice(5,7)-1} // the latest month with a session
+    per={...per,mode:x.mode};render();return $(`[data-mode=${x.mode}]`).focus({preventScroll:true})}
+  if(x.step){const{at,lo,hi}=perAt(),n=Math.min(hi,Math.max(lo,at+ +x.step));per=per.mode==='month'?{...per,y:Math.floor(n/12),m:n%12}:{...per,y:n};render();const e=$(`[data-step="${x.step}"]`);if(!e.disabled)e.focus({preventScroll:true});return}
   switch(x.act){
     case'today':day=null;return render();
     case'back':open=null;return go('sessions');
     case'add-to':day=open;open=null;return go('log');
     case'more':shown+=60;return render();
+    case'new-project':return newProject('',today(),[]);
     case'settings':return settings();
     case'backup':return backup();
     case'cloud':return cloudSheet();
     case'cloud-now':b.disabled=true;$('#cstat').textContent='Saving…';return push().then(()=>{b.disabled=false});
-    case'cloud-off':C=null;clearTimeout(timer);keepC();render();return toastOut('Automatic backup is off. The copy on GitHub stays there.');
+    case'cloud-off':C=null;clearTimeout(timer);keepC();render();return toastOut('Backup is off. The copy on GitHub stays.');
     case'restore':return $('#file').click();
     case'csv':return send(`boulder-log-${today()}.csv`,'text/csv','date,grade,tries,flash,styles,project\n'+S.climbs.slice().sort((a,b)=>a.t-b.t).map(c=>[c.d,c.g,c.n,c.n===1?'yes':'no','"'+(c.s||[]).join(', ')+'"',c.p?'yes':'no'].join(',')).join('\n'));
-    case'demo-on':demo=true;S=demoData();return render();
-    case'demo-off':demo=false;day=null;S=load();if(C&&C.dirty)push();return go('log');
+    case'demo-on':demo=true;S=demoData();{const d=parse(today());d.setDate(d.getDate()-60);per={mode:'year',y:d.getFullYear(),m:0}}return render();
+    case'demo-off':demo=false;per={mode:'year',y:+today().slice(0,4),m:0};day=null;S=load();if(C&&C.dirty)push();return go('log');
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='day'&&e.target.value){const v=e.target.value;day=v>=today()?null:v;render()}});
@@ -560,7 +738,7 @@ document.addEventListener('pointerdown',scrub);document.addEventListener('pointe
 addEventListener('storage',e=>{if(e.key===KEY&&!demo){S=load();render()}});
 let seenDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seenDay){seenDay=today();day=null;if(!dlg.open)render()}});
 
-S=load();render();
+S=load();render();tidyPhotos();
 addEventListener('online',()=>{if(C&&C.dirty)push()});
 document.addEventListener('visibilitychange',()=>{if(C&&C.dirty)push(document.hidden)});
 if(C&&C.dirty)push();
