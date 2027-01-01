@@ -130,6 +130,24 @@ dialog h2{padding-right:44px;overflow-wrap:anywhere}
 #toast[hidden]{display:none}
 #toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .empty{padding:22px 0}
+.gym{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:500;color:var(--send)}
+.gym svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sess{position:relative;border-bottom:1px solid var(--line)}
+.sess .srow{border:0;padding-bottom:42px}
+.sess .gym{position:absolute;left:0;bottom:0;font-size:14px}
+.sess .gym.has{color:var(--soft)}
+.goals{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.goals button{background:var(--panel);border-radius:12px;padding:12px 14px 14px;text-align:left}
+.goals div{display:flex;align-items:baseline;gap:8px}
+.goals strong{font-size:17px;font-weight:600}
+.goals div span{font-size:14px}
+.goals b{margin-left:auto;font-weight:600}
+.goals i{display:block;height:8px;margin-top:10px;border-radius:4px;background:var(--line);overflow:hidden}
+.goals i i{margin:0;border-radius:0;background:var(--send)}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{min-height:46px;border-radius:10px;background:var(--key);font-weight:600}
+.opts button[aria-pressed=true]{background:var(--send);color:var(--on-send)}
+.opts[hidden]{display:none}
 .icon{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center;color:var(--send)}
 .icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .per{display:flex;height:132px;margin-top:4px}
@@ -147,7 +165,8 @@ dialog h2{padding-right:44px;overflow-wrap:anywhere}
 .cards p{display:flex;justify-content:space-between;padding:0 12px;font-size:14px;margin-top:auto}
 .topo{position:relative;width:fit-content;margin:12px auto 0;border-radius:10px;overflow:hidden;touch-action:manipulation}
 .topo img{display:block;max-width:100%;max-height:46dvh}
-.topo img[hidden],#unpin[hidden]{display:none}
+.topo img[hidden],.two [hidden]{display:none}
+.two button:disabled{color:var(--ink);cursor:default}
 .topo:has(img[hidden]){width:100%;height:200px;background:var(--key)}
 .topo.big img{width:100%;max-height:none}
 .topo.edit{outline:3px solid var(--send);cursor:crosshair}
@@ -155,13 +174,17 @@ dialog h2{padding-right:44px;overflow-wrap:anywhere}
 .pin span{width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#fff;color:#111114;font-size:14px;font-weight:700;line-height:24px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .pin.on span{background:#1F5FD0;color:#fff}
 .pin.new span{border-color:#F59E0B}
+.pin.from span{background:#F59E0B;color:#1A1200}
+.topo svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.topo polyline{fill:none;stroke:#fff;stroke-width:11;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.topo polyline+polyline{stroke:#1F5FD0;stroke-width:6}
 .edit .pin{touch-action:none}
 .step b{min-width:34px;text-align:center;font-size:18px}
 .step .of{display:flex;align-items:center;gap:6px;margin-left:4px;color:var(--soft)}
 .step .of input{width:54px;padding:0;color:var(--ink)}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .hist li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
-.hist li span:first-child{width:92px}
+.hist li span:first-child{width:96px;white-space:nowrap}
 .hist li span:last-child{margin-left:0;font-size:inherit}
 .hist li b{margin-left:auto;font-weight:600;color:var(--send);text-align:right}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -195,6 +218,10 @@ const fmt=(k,o)=>parse(k).toLocaleDateString('en-GB',o||{weekday:'short',day:'nu
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const triesText=n=>n===1?'Flash':n+' tries';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GYMS=['Salmisaari','Kalasatama','Ristikko'];
+const KINDS=[['climbs','Climbs'],['flashes','Flashes'],['sessions','Sessions']];
+// A link is the moves done in one go: [first, last], or only how many when there is no photo.
+const linkSize=l=>Array.isArray(l)?l[1]-l[0]+1:l||0, linkText=l=>Array.isArray(l)?l[0]+'–'+l[1]:String(l), okLink=(l,mv)=>Array.isArray(l)?l.length===2&&l.every(Number.isInteger)&&l[0]>0&&l[0]<l[1]&&l[1]<=mv:Number.isInteger(l)&&l>1&&l<=mv;
 const MAXMV=60, doneMoves=q=>q.log.flatMap(l=>l.m||[]);
 const sum=log=>log.reduce((a,l)=>a+l.n,0);
 
@@ -216,16 +243,23 @@ function clean(raw){
   for(const q of Array.isArray(raw.projects)?raw.projects:[]){
     if(!q||!okId(q.id)||seen.has(q.id)||!ALL.includes(q.g)||!Array.isArray(q.log))continue;
     const mv=Number.isInteger(q.mv)&&q.mv>0?Math.min(q.mv,MAXMV):0,had=new Set();
-    const log=q.log.filter(okTry).map(l=>{const o={d:l.d,n:l.n},m=(Array.isArray(l.m)?l.m:[]).filter(x=>Number.isInteger(x)&&x>0&&x<=mv&&!had.has(x)&&had.add(x));if(m.length)o.m=m.sort((a,b)=>a-b);return o});if(!log.length)continue;seen.add(q.id);
+    const log=q.log.filter(okTry).map(l=>{const o={d:l.d,n:l.n},m=(Array.isArray(l.m)?l.m:[]).filter(x=>Number.isInteger(x)&&x>0&&x<=mv&&!had.has(x)&&had.add(x));if(m.length)o.m=m.sort((a,b)=>a-b);if(okLink(l.l,mv))o.l=Array.isArray(l.l)?l.l.slice():l.l;return o});if(!log.length)continue;seen.add(q.id);
     projects.push({id:q.id,g:q.g,name:typeof q.name==='string'?q.name.slice(0,40):'',s:styles(q.s),t:Number.isFinite(q.t)?q.t:+parse(log[0].d),log});
     if(mv)projects[projects.length-1].mv=mv;
     if(okId(q.ph)){const pts=(Array.isArray(q.pts)?q.pts:[]).slice(0,mv);if(pts.length&&pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100)))projects[projects.length-1].pts=pts.map(p=>[p[0],p[1]])}
     if(okId(q.ph))projects[projects.length-1].ph=q.ph; // photo id, the picture itself is in IndexedDB
   }
+  // A goal counts from zero again every month or year.
+  const goals=[];for(const q of Array.isArray(raw.goals)?raw.goals:[]){
+    if(!q||!okId(q.id)||seen.has(q.id)||!KINDS.some(k=>k[0]===q.k)||!['month','year'].includes(q.per)||!Number.isInteger(q.n)||q.n<1||q.n>999||(q.k!=='sessions'&&!ALL.includes(q.g)))continue;
+    seen.add(q.id);goals.push({id:q.id,k:q.k,...(q.k==='sessions'?{}:{g:q.g}),n:q.n,per:q.per})}
   const gone=(Array.isArray(raw.gone)?raw.gone:[]).filter(okId).slice(-2000);
+  // One gym per day. Names that are no longer in GYMS are kept.
+  const gyms={},okGym=x=>typeof x==='string'&&x.length>0&&x.length<=30;
+  for(const[d,x]of Object.entries(raw.gyms&&typeof raw.gyms==='object'?raw.gyms:{}))if(okGym(x)&&okTry({n:1,d}))gyms[d]=x;
   const s=raw.settings||{};const at=g=>GRADES.indexOf(OFF.includes(g)?g[0]:g);let lo=at(s.lo),hi=at(s.hi);
   if(lo<0||hi<0||lo>=hi){lo=GRADES.indexOf('4');hi=GRADES.indexOf('7C+')}
-  return{climbs,projects,gone,settings:{lo:GRADES[lo],hi:GRADES[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
+  return{climbs,projects,goals,gyms,gone,settings:{...(okGym(s.gym)?{gym:s.gym}:{}),lo:GRADES[lo],hi:GRADES[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
 }
 let demo=false,S;
 function load(){
@@ -244,7 +278,7 @@ function save(){
   catch(e){toast('Not saved. The phone storage is full or blocked.');return false}
 }
 // Apply a change, and roll it back if it could not be stored.
-const ids=x=>[...x.climbs,...x.projects].map(c=>c.id);
+const ids=x=>[...x.climbs,...x.projects,...x.goals].map(c=>c.id);
 function commit(fn){const old=JSON.stringify(S),before=ids(S);fn();setLadder();
   const now=new Set(ids(S));S.gone=S.gone.filter(x=>!now.has(x)).concat(before.filter(x=>!now.has(x))).slice(-2000);
   if(!save()){S=JSON.parse(old);render();return false}cloudChanged();render();return true}
@@ -259,6 +293,9 @@ function sessions(cs=S.climbs,days=projectDays()){
   for(const d of days)if(!m.has(d))m.set(d,[]);
   return[...m].map(([d,climbs])=>({d,climbs})).sort((a,b)=>a.d<b.d?1:-1);
 }
+const hasDay=d=>S.climbs.some(c=>c.d===d)||projectDays().includes(d);
+const gymOf=d=>S.gyms[d]||(d===today()||!hasDay(d)?S.settings.gym:'')||'';
+const markGym=d=>{const g=gymOf(d);if(g)S.gyms[d]=g}; // call before the day's first entry is added
 function tally(cs){const m={};for(const c of cs){const x=m[c.g]||(m[c.g]={f:0,s:0});c.n===1?x.f++:x.s++}return m}
 
 /* ---------- project photos ---------- */
@@ -368,6 +405,12 @@ const chips=(on=[])=>`<div class="chips" role="group" aria-label="Style, optiona
 const picked=()=>[...dlg.querySelectorAll('[data-style][aria-pressed=true]')].map(b=>b.dataset.style);
 const demoNote=()=>demo?'<div class="note">Example data<button class="textbtn" data-act="demo-off">Back to my log</button></div>':'';
 const LOG_PROJECTS=false; // true also lists open projects under the grades
+const PIN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s6-5.600 6-10A6 6 0 0 0 4 8c0 4.400 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></svg>';
+const gymButton=(d,t='Gym')=>`<button class="gym${gymOf(d)?' has':''}" data-gym="${d}">${PIN}${esc(gymOf(d)||t)}${tab==='log'?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>':''}</button>`;
+function gymSheet(d){const now=gymOf(d);
+  sheet(`<h2>Gym</h2><div class="opts">${[...GYMS,...(now&&!GYMS.includes(now)?[now]:[])].map(g=>`<button style="min-height:58px;font-size:17px" aria-pressed="${g===now}">${esc(g)}</button>`).join('')}</div>${S.gyms[d]&&d!==today()?'<button class="plain danger" id="nogym">Remove</button>':''}`);
+  dlg.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const g=b.textContent;dlg.close();commit(()=>{S.gyms[d]=g;if(d===today())S.settings.gym=g})});
+  if($('#nogym'))$('#nogym').onclick=()=>{dlg.close();commit(()=>{delete S.gyms[d]})}}
 function viewLog(){
   const d=day||today(),cs=S.climbs.filter(c=>c.d===d),t=tally(cs),lo=GRADES.indexOf(S.settings.lo),hi=GRADES.indexOf(S.settings.hi);
   const ps=openProjects(),sm=summary(cs,d);
@@ -375,9 +418,10 @@ function viewLog(){
   return`${demoNote()}${!standalone()&&!demo?'<div class="note">Add this page to your Home Screen first. Climbs logged in the browser stay in the browser.</div>':''}
   <div class="head"><h1>${d===today()?'Today':fmt(d)}</h1><div class="datewrap"><span class="textbtn" style="display:flex;align-items:center">Change day</span><input type="date" id="day" aria-label="Day to log climbs on" value="${d}" max="${today()}"></div></div>
   ${day&&day!==today()?'<button class="textbtn" data-act="today">Back to today</button>':''}
+  ${gymButton(d)}
   ${sm?`<p class="soft">${sm}</p>`:''}
   ${cs.length?`<div style="margin-top:8px">${columns(cs)}${KEYS}</div>`:''}
-  <div class="pad" style="${cs.length?'':'margin-top:22px'}">${GRADES.slice(lo,hi+1).map(g=>`<button class="hold${t[g]?' on':''}" data-grade="${g}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
+  <div class="pad" style="${cs.length?'':'margin-top:10px'}">${GRADES.slice(lo,hi+1).map(g=>`<button class="hold${t[g]?' on':''}" data-grade="${g}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
   ${LOG_PROJECTS&&ps.length?`<section><h2>Projects</h2>${projectList(ps)}</section>`:''}
   ${due?'<div class="note" style="margin-top:20px">Your climbs exist only on this phone.<button class="textbtn" data-act="cloud">Set up backup</button></div>':''}
   ${!demo&&C&&C.err?`<div class="note" style="margin-top:20px">Backup stopped. ${ERR[C.err]}<button class="textbtn" data-act="settings">Settings</button></div>`:''}
@@ -386,7 +430,7 @@ function viewLog(){
 function viewSessions(){
   if(open){const cs=S.climbs.filter(c=>c.d===open);
     const pt=projectTries(open);
-    if(cs.length||pt.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 12px">${summary(cs,open)}</p>${cs.length?columns(cs)+KEYS:''}${pt.length?`<section><h2>Projects</h2><ul class="climbs">${pt.map(({q,n,topped})=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project')}<small>${tries(n)}${topped?', topped':''}</small></span>${thumb(q)}${CHEV}</button></li>`).join('')}</ul></section>`:''}<section>${cs.length?`<h2>Climbs</h2>${climbList(cs)}`:''}<button class="main" data-act="add-to">Add climb</button></section>`;
+    if(cs.length||pt.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 0">${summary(cs,open)}</p>${gymButton(open,'Add gym')}${cs.length?columns(cs)+KEYS:''}${pt.length?`<section><h2>Projects</h2><ul class="climbs">${pt.map(({q,n,topped})=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project')}<small>${tries(n)}${topped?', topped':''}</small></span>${thumb(q)}${CHEV}</button></li>`).join('')}</ul></section>`:''}<section>${cs.length?`<h2>Climbs</h2>${climbList(cs)}`:''}<button class="main" data-act="add-to">Add climb</button></section>`;
     open=null}
   const ss=sessions();
   if(!ss.length)return`${demoNote()}<h1>Sessions</h1><p class="empty soft">No sessions yet</p>`;
@@ -395,7 +439,7 @@ function viewSessions(){
   let o='',m='';
   for(const s of ss.slice(0,shown)){const k=s.d.slice(0,7);
     if(k!==m){m=k;const n=ss.filter(x=>x.d.startsWith(k)).length;o+=`<h2 style="margin-top:26px">${fmt(s.d,{month:'long',year:'numeric'})} <span class="soft" style="font-weight:500;font-size:15px">${plural(n,'session')}</span></h2>`}
-    o+=`<button class="srow" data-open="${s.d}"><div><strong>${fmt(s.d)}</strong><span>${s.climbs.length?`${plural(s.climbs.length,'climb')}, top ${top(s.climbs)}<br>average ${avg(s.climbs)}`:summary([],s.d)}</span></div>${columns(s.climbs,true,r,scale)}</button>`}
+    o+=`<div class="sess"><button class="srow" data-open="${s.d}"><div><strong>${fmt(s.d)}</strong><span>${s.climbs.length?`${plural(s.climbs.length,'climb')}, top ${top(s.climbs)}<br>average ${avg(s.climbs)}`:summary([],s.d)}</span></div>${columns(s.climbs,true,r,scale)}</button>${gymButton(s.d,'Add gym')}</div>`}
   return`${demoNote()}<h1>Sessions</h1>${S.climbs.length?KEYS:''}${o}${ss.length>shown?'<button class="plain" data-act="more">Show older</button>':''}`;
 }
 let shown=40;
@@ -406,13 +450,26 @@ function styleStats(cs){
     return`<div class="style-row"><div><b>${x}</b><span class="soft">top ${top(a)}, average ${avg(a)}</span></div><div class="bar" role="img" aria-label="${a.length} climbs, ${f} flashed">${f?`<i style="background:var(--flash);width:${w(f)}"></i>`:''}${a.length>f?`<i style="background:var(--send);width:${w(a.length-f)}"></i>`:''}<span>${a.length}</span></div></div>`}).join('')}</section>`;
 }
 const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>';
+function goalHave(q){const at=today().slice(0,q.per==='month'?7:4),now=x=>x.startsWith(at);
+  return q.k==='sessions'?sessions(S.climbs.filter(c=>now(c.d)),projectDays().filter(now)).length:S.climbs.filter(c=>now(c.d)&&c.g===q.g&&(q.k==='climbs'||c.n===1)).length}
+function goalList(){const t=today();
+  return`<section><div class="head"><h2>Goals</h2><button class="icon" data-act="new-goal" aria-label="New goal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div>${S.goals.length?`<div class="goals">${S.goals.map(q=>{const h=goalHave(q);return`<button data-goal="${q.id}"><div><strong>${q.k==='sessions'?'Sessions':q.g+(q.k==='flashes'?' flash':'')}</strong><span class="soft">${q.per==='month'?fmt(t,{month:'long'}):t.slice(0,4)}</span><b>${h} / ${q.n}</b></div><i><i style="width:${Math.min(100,h/q.n*100)}%"></i></i></button>`}).join('')}</div>`:''}</section>`}
+function goalSheet(id){const old=S.goals.find(q=>q.id===id),q={k:'climbs',g:top(S.climbs),n:10,per:'year',...old};if(!ALL.includes(q.g))q.g=old||!S.climbs.length?'6A':top(S.climbs);
+  const lo=GRADES.indexOf(S.settings.lo),hi=GRADES.indexOf(S.settings.hi),gs=GRADES.filter((g,i)=>i>=lo&&i<=hi||g===q.g);if(!gs.includes(q.g))gs.unshift(q.g);
+  const opts=(f,label,cols,a)=>`<div class="opts" role="group" aria-label="${label}" data-f="${f}" style="grid-template-columns:repeat(${cols},1fr)">${a.map(([v,t])=>`<button data-v="${v}" aria-pressed="${q[f]===v}">${t}</button>`).join('')}</div>`;
+  sheet(`<h2>Goal</h2>${opts('k','Type',3,KINDS)}${opts('g','Grade',5,gs.map(g=>[g,g]))}${stepper('gn','Number',q.n)}${opts('per','Period',2,[['month','Month'],['year','Year']])}<button class="main" id="gok">Save</button>${old?'<button class="plain danger" id="gdel">Delete</button>':''}`);
+  const grades=dlg.querySelector('[data-f=g]');grades.hidden=q.k==='sessions';
+  dlg.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const f=b.parentNode;q[f.dataset.f]=b.dataset.v;f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));grades.hidden=q.k==='sessions'});
+  $('#gok').onclick=()=>{const o={id:old?id:uid(),k:q.k,...(q.k==='sessions'?{}:{g:q.g}),n:val('gn'),per:q.per};dlg.close();commit(()=>S.goals=old?S.goals.map(x=>x.id===id?o:x):[...S.goals,o])};
+  if(old)$('#gdel').onclick=()=>{dlg.close();if(commit(()=>S.goals=S.goals.filter(x=>x.id!==id)))toast('Goal deleted',()=>commit(()=>S.goals.push(old)))}}
 function viewProgress(){
   const head=`${demoNote()}<div class="head"><h1>Progress</h1><button class="icon" data-act="settings" aria-label="Settings">${GEAR}</button></div>`;
   if(!S.climbs.length&&!S.projects.length)return`${head}<p class="empty soft">No climbs yet</p><button class="main" data-act="demo-on">Show example data</button>`;
   const cs=S.climbs.filter(c=>inPer(c.d)),ss=sessions(cs,projectDays().filter(inPer)),fl=cs.filter(c=>c.n===1);
   return`${head}${periodPicker()}
-  ${cs.length?`<dl class="facts"><div><dt>Max</dt><dd>${top(cs)}</dd></div><div><dt>Flash</dt><dd>${top(fl)}</dd></div><div><dt>Climbs</dt><dd>${cs.length}</dd></div><div><dt>Sessions</dt><dd>${ss.length}</dd></div></dl>
-  <section><h2>Grades</h2>${KEYS}${pyramid(cs)}</section>`:'<p class="empty soft">No climbs</p>'}
+  ${cs.length?`<dl class="facts"><div><dt>Max</dt><dd>${top(cs)}</dd></div><div><dt>Flash</dt><dd>${top(fl)}</dd></div><div><dt>Climbs</dt><dd>${cs.length}</dd></div><div><dt>Sessions</dt><dd>${ss.length}</dd></div></dl>`:'<p class="empty soft">No climbs</p>'}
+  ${goalList()}
+  ${cs.length?`<section><h2>Grades</h2>${KEYS}${pyramid(cs)}</section>`:''}
   ${ss.length?sessionChart():''}${cs.length?`<section>${trend(ss.filter(s=>s.climbs.length))}</section>${styleStats(cs)}`:''}`;
 }
 const projectName=q=>esc(q.name||'From '+fmt(q.log[0].d,{day:'numeric',month:'short'}));
@@ -440,7 +497,7 @@ function sheet(html){$('#toast').hidden=true;dlg.innerHTML='<button class="x" da
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
 function add(g,n,d,s=[]){const c={id:uid(),g,n,d,t:Date.now()};if(s.length)c.s=s;
-  if(commit(()=>S.climbs.push(c)))toast(`${g} saved, ${n===1?'flash':n+' tries'}`,()=>commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))}
+  if(commit(()=>{markGym(d);S.climbs.push(c)}))toast(`${g} saved, ${n===1?'flash':n+' tries'}`,()=>commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))}
 const GRID=`${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="more" aria-label="11 or more">11+</button>`;
 function askTries(g){const d=day||today();
   sheet(`<h2>${g}</h2><h3>Style</h3>${chips()}<h3>Tries</h3><div class="tries"><button class="f" data-n="1">Flash</button>${GRID}</div><button class="alt" id="proj" style="margin-top:20px">Save as project</button>`);
@@ -468,17 +525,19 @@ function newProject(g,d,s){ // without a grade when it starts from the Projects 
   sheet(`<h2>${g?g+' project':'New project'}</h2>${g?'':`<label class="field">Grade<select id="eg">${gradeOptions('6C')}</select></label>`}${nameField('')}<div id="phf"></div>${g?'':`<h3>Style</h3>${chips()}`}${stepper('pt','Tries',1)}<button class="main" id="ok">Save</button>`);
   const f={edit:true};photoField(f);
   $('#ok').onclick=()=>{const q={id:uid(),g:g||$('#eg').value,name:$('#pn').value.trim(),s:g?s:picked(),t:Date.now(),log:[{d,n:val('pt')}]};setPhoto(q,f.id);dlg.close();
-    if(commit(()=>S.projects.push(q)))toast(`${q.g} project saved, ${tries(q.log[0].n)}`,()=>commit(()=>S.projects=S.projects.filter(x=>x.id!==q.id)))};
+    if(commit(()=>{markGym(d);S.projects.push(q)}))toast(`${q.g} project saved, ${tries(q.log[0].n)}`,()=>commit(()=>S.projects=S.projects.filter(x=>x.id!==q.id)))};
 }
 // Save how many moves the project has and which are done. Moves that are new go to day d.
-function setMoves(q,d,mv,sel){
+function setMoves(q,d,mv,sel,lk){
   for(const l of q.log){const m=(l.m||[]).filter(x=>x<=mv&&sel.has(x));if(m.length)l.m=m;else delete l.m}
   const had=new Set(doneMoves(q)),fresh=[...sel].filter(x=>x<=mv&&!had.has(x));
   if(fresh.length){if(!q.log.some(l=>l.d===d))logTries(q,d,1);const l=q.log.find(l=>l.d===d);l.m=[...(l.m||[]),...fresh].sort((a,b)=>a-b)}
+  if(lk&&!q.log.some(l=>l.d===d))logTries(q,d,1);
+  for(const l of q.log){if(lk!==undefined&&l.d===d)l.l=lk;if(Array.isArray(l.l)&&l.l[1]>mv)l.l=[l.l[0],mv];if(l.l>mv)l.l=mv;if(!okLink(l.l,mv))delete l.l}
   if(mv)q.mv=mv;else delete q.mv;
 }
 const ranges=m=>{const o=[];for(const x of m){const l=o[o.length-1];if(l&&l[1]===x-1)l[1]=x;else o.push([x,x])}return o.map(([a,b])=>a===b?a:b===a+1?a+', '+b:a+'–'+b).join(', ')};
-function logTries(q,d,n){const l=q.log.find(x=>x.d===d);if(l)l.n=Math.min(999,l.n+n);else q.log.push({d,n});q.log.sort((a,b)=>a.d<b.d?-1:1);q.t=Date.now()}
+function logTries(q,d,n){markGym(d);const l=q.log.find(x=>x.d===d);if(l)l.n=Math.min(999,l.n+n);else q.log.push({d,n});q.log.sort((a,b)=>a.d<b.d?-1:1);q.t=Date.now()}
 // Without a photo: how many moves in total after each session.
 function steps(q){if(q.pts||!q.mv||q.log.length<2)return'';let n=0;const b=q.log.slice(-12).map(l=>l);n=doneMoves({log:q.log.slice(0,-12)}).length;
   return`<div class="per" style="height:110px" aria-hidden="true">${b.map(l=>{n+=(l.m||[]).length;return`<div><b>${n}</b><i style="height:${n/q.mv*66}px"></i><span>${fmt(l.d,{day:'numeric',month:'numeric'})}</span></div>`}).join('')}</div>`}
@@ -488,11 +547,16 @@ function projectSheet(id){
   sheet(`<h2>${q.g}${q.name?' '+esc(q.name):' project'}</h2><p class="soft">${since(q)}${q.s.length?', '+q.s.join(', ').toLowerCase():''}${climb?'<br>Topped '+fmt(climb.d):''}</p><div id="phf"></div>
   ${climb?'':`<div class="row" style="margin-top:18px"><h3 style="margin:0" id="pdn"></h3><div class="datewrap"><span class="textbtn" style="display:flex;align-items:center">Change day</span><input type="date" id="pd" aria-label="Day" value="${d}" max="${today()}"></div></div>
   <div id="mvs"></div>${stepper('pt','Tries',1,0)}<button class="main" id="top">Topped</button><button class="alt" id="not">Save</button>`}
-  ${q.log.length>1||had.size?`<h3>Sessions</h3>${steps(q)}<ul class="climbs hist">${q.log.slice().reverse().map(l=>`<li><span>${fmt(l.d)}</span><span class="soft">${tries(l.n)}</span>${l.m?`<b>${q.pts?(l.m.length>1?'Moves ':'Move ')+ranges(l.m):'+'+plural(l.m.length,'move')}</b>`:''}</li>`).join('')}</ul>`:''}
+  ${q.log.length>1||had.size?`<h3>Sessions</h3>${steps(q)}<ul class="climbs hist">${q.log.slice().reverse().map(l=>`<li><span>${fmt(l.d)}</span><span class="soft">${tries(l.n)}</span>${l.m||l.l?`<b>${[l.m&&(q.pts?(l.m.length>1?'Moves ':'Move ')+ranges(l.m):'+'+plural(l.m.length,'move')),l.l&&'Link '+linkText(l.l)].filter(Boolean).join('<br>')}</b>`:''}</li>`).join('')}</ul>`:''}
   <button class="plain" id="ped">Edit</button>`);
   const mine=()=>S.projects.find(x=>x.id===id);let pts=(q.pts||[]).map(p=>p.slice()),edit=false;
+  // lk is today's link until Save, undefined while it is untouched. from is the first of the two taps, 0 before it.
+  let lk,linking=false,from=0,auto=[];
+  const links=()=>({day:lk!==undefined?lk:(mine().log.find(l=>l.d===d)||{}).l||null,rest:mine().log.filter(l=>l.d!==d).map(l=>l.l).filter(Boolean)});
+  const best=()=>{const{day,rest}=links();return[...rest,day].reduce((a,l)=>linkSize(l)>linkSize(a)?l:a,null)};
+  const setLink=l=>{for(const m of auto)sel.delete(m);auto=[];lk=l;if(Array.isArray(l))for(let m=l[0];m<=l[1];m++)if(!sel.has(m)){sel.add(m);auto.push(m)}};
   const f={id:q.ph},photo=()=>{if(!f.id)return photoField(f,()=>{pts=[];commit(()=>setPhoto(mine(),f.id));photo();draw()});
-    $('#phf').innerHTML=`<div class="topo"><img data-photo="${f.id}" alt="Photo of the boulder" hidden><div id="pins"></div></div>${climb?'':'<div class="two"><button class="plain" id="mark"></button><button class="plain" id="unpin">Undo</button></div>'}`;
+    $('#phf').innerHTML=`<div class="topo"><img data-photo="${f.id}" alt="Photo of the boulder" hidden><div id="pins"></div></div>${climb?'':'<div class="two"><button class="plain" id="mark"></button><button class="plain" id="lkb"></button><button class="plain" id="unpin"></button></div>'}`;
     const box=$('.topo'),at=e=>{const r=box.getBoundingClientRect(),c=v=>Math.round(Math.min(100,Math.max(0,v))*10)/10;return[c((e.clientX-r.left)/r.width*100),c((e.clientY-r.top)/r.height*100)]};
     let drag=-1;
     box.onpointerdown=e=>{const b=e.target.closest('.pin');if(edit&&b){drag=+b.dataset.m-1;box.setPointerCapture(e.pointerId)}};
@@ -501,19 +565,26 @@ function projectSheet(id){
     let moved=false;box.onpointerup=()=>{moved=drag>=0;if(moved){drag=-1;keep()}};
     box.onclick=e=>{const b=e.target.closest('.pin');
       if(edit){if(moved||b||pts.length>=MAXMV){moved=false;return}pts.push(at(e));mv=Math.max(mv,pts.length);keep();return draw()}
+      if(linking){if(!b)return;const m=+b.dataset.m;if(!from)from=m;else if(from===m)from=0;else{setLink([Math.min(from,m),Math.max(from,m)]);linking=false;from=0}return draw()}
       if(b&&!climb)return toggle(+b.dataset.m);box.classList.toggle('big')};
     if(climb)return;
     $('#mark').onclick=()=>{edit=!edit;draw()};
-    $('#unpin').onclick=()=>{if(mv===pts.length){sel.delete(mv);had.delete(mv);mv--}pts.pop();keep();draw()}};
+    $('#lkb').onclick=()=>{linking=!linking;from=0;draw()};
+    $('#unpin').onclick=()=>{if(linking){setLink(null);linking=false;from=0;return draw()}if(Array.isArray(lk)&&lk[1]>=pts.length){setLink(null);lk=undefined}if(mv===pts.length){sel.delete(mv);had.delete(mv);mv--}pts.pop();keep();draw()}};
   // Where the moves sit is saved at once. Which ones are done is saved with the tries.
   const keep=()=>{commit(()=>{const x=mine();if(pts.length)x.pts=pts.map(p=>p.slice());else delete x.pts;setMoves(x,d,mv,new Set(doneMoves(x).filter(m=>m<=mv)))});old=JSON.stringify(mine())};
   const toggle=m=>{sel.has(m)?sel.delete(m):sel.add(m);draw();const b=$(`.pin[data-m="${m}"]`);if(b)b.focus({preventScroll:true})};
-  const draw=()=>{const box=$('.topo');
-    if(box){box.classList.toggle('edit',edit);$('#pins').innerHTML=pts.map((p,i)=>{const m=i+1,on=sel.has(m);return`<button class="pin${on?' on':''}${on&&!had.has(m)?' new':''}" data-m="${m}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Move ${m}" aria-pressed="${on}"><span>${m}</span></button>`}).join('');
-      if(!climb){$('#mark').textContent=edit?'Done':'Mark moves';$('#unpin').hidden=!edit||!pts.length}showPhotos()}
+  const draw=()=>{const box=$('.topo'),line=links().day||best();if(typeof lk==='number')lk=lk>mv?(mv>1?mv:null):lk;
+    if(box){box.classList.toggle('edit',edit);$('#pins').innerHTML=(Array.isArray(line)&&line[1]<=pts.length&&!edit&&!linking&&!climb?`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${'<polyline points="P"/>'.repeat(2).replaceAll('P',pts.slice(line[0]-1,line[1]).join(' '))}</svg>`:'')+pts.map((p,i)=>{const m=i+1,on=sel.has(m);return`<button class="pin${on?' on':''}${on&&!had.has(m)?' new':''}${from===m?' from':''}" data-m="${m}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Move ${m}" aria-pressed="${on}"><span>${m}</span></button>`}).join('');
+      if(!climb){$('#mark').textContent=linking?(from?'Last move':'First move'):edit?'Done':'Mark moves';$('#mark').disabled=linking;$('#lkb').textContent=linking?'Cancel':'Mark link';$('#lkb').hidden=edit||pts.length<2;$('#unpin').textContent=linking?'Remove link':'Undo';$('#unpin').hidden=linking?!links().day:!edit||!pts.length}showPhotos()}
     const el=$('#mvs');if(!el)return;
     // The counter stands in for the photo, and for moves that are not on it yet.
     el.innerHTML=box&&pts.length>=mv?(mv?`<div class="field"><span>Moves</span><b id="mvn">${sel.size} / ${mv}</b></div>`:''):`<div class="field"><span>Moves</span><div class="step"><button id="m0" aria-label="One move less">−</button><b id="mvn" aria-live="polite">${sel.size}</b><button id="m1" aria-label="One move more">+</button><label class="of">/ <input id="mt" type="number" inputmode="numeric" min="0" max="${MAXMV}" value="${mv}" aria-label="Moves in total"></label></div></div>`;
+    const top=best(),photoLink=box&&pts.length>1;
+    if(photoLink)el.innerHTML+=`<div class="field"><span>Best link</span><b id="lkn" aria-live="polite">${top?linkText(top):'–'}</b></div>`;
+    else if(mv>1){el.innerHTML+=`<div class="field"><span>Best link</span><div class="step"><button id="l0" aria-label="Best link, one less">−</button><b id="lkn" aria-live="polite">${linkSize(top)}</b><button id="l1" aria-label="Best link, one more">+</button></div></div>`;
+      const was=Math.max(0,...links().rest.map(linkSize)),by=(n,id)=>{setLink(n>was&&n>1?Math.min(n,mv):null);draw();$(id).focus({preventScroll:true})};
+      $('#l1').onclick=()=>by(Math.max(2,linkSize(top)+1),'#l1');$('#l0').onclick=()=>by(linkSize(top)-1,'#l0')}
     if(!$('#m1'))return;
     $('#m1').onclick=()=>{let m=1;while(sel.has(m))m++;if(m>MAXMV)return;sel.add(m);mv=Math.max(mv,m);draw();$('#m1').focus({preventScroll:true})};
     $('#m0').onclick=()=>{const a=[...sel].sort((a,b)=>had.has(a)-had.has(b)||b-a);if(a.length)sel.delete(a[0]);draw();$('#m0').focus({preventScroll:true})};
@@ -522,10 +593,10 @@ function projectSheet(id){
   $('#ped').onclick=()=>editProject(id);
   if(climb)return;
   const dayName=()=>{$('#pdn').textContent=d===today()?'Today':fmt(d)};dayName();
-  $('#pd').onchange=e=>{const v=e.target.value;if(v){d=v>today()?today():v;e.target.value=d;dayName()}};
+  $('#pd').onchange=e=>{const v=e.target.value;if(v){d=v>today()?today():v;e.target.value=d;dayName();draw()}};
   $('#not').onclick=()=>{const n=val('pt'),fresh=[...sel].filter(x=>!had.has(x)).length;
-    if(!n&&!fresh&&sel.size===had.size&&mv===(q.mv||0))return dlg.close();
-    dlg.close();if(commit(()=>{const x=mine();if(n)logTries(x,d,n);setMoves(x,d,mv,sel)}))toast(`${q.g} project saved`+(fresh?`, ${plural(fresh,'new move')}`:n?', '+tries(n):''),()=>commit(back))};
+    if(!n&&!fresh&&sel.size===had.size&&mv===(q.mv||0)&&lk===undefined)return dlg.close();
+    dlg.close();if(commit(()=>{const x=mine();if(n)logTries(x,d,n);setMoves(x,d,mv,sel,lk)}))toast(`${q.g} project saved`+(lk?', link '+linkText(lk):fresh?`, ${plural(fresh,'new move')}`:n?', '+tries(n):''),()=>commit(back))};
   $('#top').onclick=()=>{const n=Math.max(1,val('pt')),c={id:uid(),g:q.g,d,t:Date.now(),p:id};if(q.s.length)c.s=q.s.slice();dlg.close();
     if(commit(()=>{const x=mine();logTries(x,d,n);setMoves(x,d,mv,new Set([...Array(mv)].map((_,i)=>i+1)));c.n=Math.min(999,Math.max(2,sum(x.log)));S.climbs.push(c)}))
       toast(`${q.g} project topped, ${c.n} tries`,()=>commit(()=>{S.climbs=S.climbs.filter(x=>x.id!==c.id);back()}))};
@@ -594,9 +665,9 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   let got;if(commit(()=>{got=merge(c)}))toastOut(got.climbs+got.projects?restored(got):'Everything in that backup is already here')};
 
 // Add what is missing here. Nothing on the phone is changed or removed.
-function merge(c,skip=[]){const have=new Set([...ids(S),...skip]),a=c.climbs.filter(x=>!have.has(x.id)),b=c.projects.filter(x=>!have.has(x.id));
+function merge(c,skip=[]){const have=new Set([...ids(S),...skip]),a=c.climbs.filter(x=>!have.has(x.id)),b=c.projects.filter(x=>!have.has(x.id)),g=c.goals.filter(x=>!have.has(x.id));
   if(!S.climbs.length&&!S.projects.length)Object.assign(S.settings,{lo:c.settings.lo,hi:c.settings.hi});
-  S.climbs.push(...a);S.projects.push(...b);return{climbs:a.length,projects:b.length}}
+  S.climbs.push(...a);S.projects.push(...b);S.goals.push(...g);S.gyms={...c.gyms,...S.gyms};if(!S.settings.gym&&c.settings.gym)S.settings.gym=c.settings.gym;return{climbs:a.length,projects:b.length}}
 const restored=x=>[x.climbs&&plural(x.climbs,'climb'),x.projects&&plural(x.projects,'project')].filter(Boolean).join(' and ')+' restored';
 
 /* ---------- automatic backup to a private GitHub repository ---------- */
@@ -699,7 +770,7 @@ function demoData(){ // made-up sessions, never stored
     for(let j=0;j<n;j++){const x=Math.max(1,Math.min(11,Math.round(mid+(r()+r()+r()-1.5)*3.6))),h=x-mid;climbs.push({id:uid()+j,g:GRADES[x],n:r()<.72-h*.2?1:2+Math.floor(r()*Math.max(1,3+h*2)),d:key(d),t:+d+j,s:r()<.7?[STYLES[Math.floor(r()*3)],STYLES[3+Math.floor(r()*3)]].slice(0,r()<.5?1:2):[]})}}
   const ago=n=>{const d=parse(today());d.setDate(d.getDate()-n);return key(d)},done=climbs.filter(c=>c.n>4).pop(),projects=[{id:'demo1',g:'7A+',name:'Blue one in the corner',s:['Overhang','Crimpy'],mv:12,log:[{d:ago(9),n:6,m:[1,2,3,4,9]},{d:ago(2),n:4,m:[5,6,10]}]}];
   if(done){done.p='demo2';projects.push({id:'demo2',g:done.g,name:'Yellow one by the door',s:done.s,log:[{d:done.d,n:done.n}]})}
-  return clean({climbs,projects});
+  return clean({climbs,projects,settings:{gym:GYMS[1]},gyms:Object.fromEntries([...new Set(climbs.map(c=>c.d))].slice(-12).map((d,i)=>[d,GYMS[i%3]])),goals:[{id:'demo3',k:'climbs',g:'7A',n:10,per:'year'},{id:'demo4',k:'sessions',n:10,per:'month'}]});
 }
 
 /* ---------- events ---------- */
@@ -709,6 +780,8 @@ document.addEventListener('click',e=>{
   if(x.tab){open=null;shown=40;if(x.tab==='log'&&tab==='log')day=null;return go(x.tab)}
   if(x.grade)return askTries(x.grade);
   if(x.project)return projectSheet(x.project);
+  if(x.gym)return gymSheet(x.gym);
+  if(x.goal)return goalSheet(x.goal);
   if(x.edit)return editSheet({...S.climbs.find(c=>c.id===x.edit)});
   if(x.open){open=x.open;render();return scrollTo(0,0)}
   if(x.mode){if(x.mode==='month'&&per.mode!=='month'){const t=today(),l=sessions().map(s=>s.d).find(d=>+d.slice(0,4)===per.y)||t;per.m=+l.slice(5,7)-1} // the latest month with a session
@@ -720,13 +793,14 @@ document.addEventListener('click',e=>{
     case'add-to':day=open;open=null;return go('log');
     case'more':shown+=60;return render();
     case'new-project':return newProject('',today(),[]);
+    case'new-goal':return goalSheet();
     case'settings':return settings();
     case'backup':return backup();
     case'cloud':return cloudSheet();
     case'cloud-now':b.disabled=true;$('#cstat').textContent='Saving…';return push().then(()=>{b.disabled=false});
     case'cloud-off':C=null;clearTimeout(timer);keepC();render();return toastOut('Backup is off. The copy on GitHub stays.');
     case'restore':return $('#file').click();
-    case'csv':return send(`boulder-log-${today()}.csv`,'text/csv','date,grade,tries,flash,styles,project\n'+S.climbs.slice().sort((a,b)=>a.t-b.t).map(c=>[c.d,c.g,c.n,c.n===1?'yes':'no','"'+(c.s||[]).join(', ')+'"',c.p?'yes':'no'].join(',')).join('\n'));
+    case'csv':return send(`boulder-log-${today()}.csv`,'text/csv','date,grade,tries,flash,styles,project,gym\n'+S.climbs.slice().sort((a,b)=>a.t-b.t).map(c=>[c.d,c.g,c.n,c.n===1?'yes':'no','"'+(c.s||[]).join(', ')+'"',c.p?'yes':'no','"'+(S.gyms[c.d]||'').replace(/"/g,'""')+'"'].join(',')).join('\n'));
     case'demo-on':demo=true;S=demoData();{const d=parse(today());d.setDate(d.getDate()-60);per={mode:'year',y:d.getFullYear(),m:0}}return render();
     case'demo-off':demo=false;per={mode:'year',y:+today().slice(0,4),m:0};day=null;S=load();if(C&&C.dirty)push();return go('log');
   }
