@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com">
 <title>Boulder log</title>
 <meta name="description" content="Log indoor boulders in two taps and see progress over time.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,73 +12,72 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Boulders">
-<meta name="theme-color" content="#DCE4EC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111A29" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)">
 <style>
 :root{
   color-scheme:light dark;
-  --wall:#DCE4EC; --panel:#F3F6F9; --ink:#17233A; --soft:#4C5B73; --line:#C3CEDA;
-  --send:#5B46D9; --flash:#D07A00; --danger:#B3261E; --on-send:#fff;
+  --wall:#F2F2F7; --panel:#FFFFFF; --ink:#111114; --soft:#5F5F66; --line:#DADAE0;
+  --send:#1F5FD0; --flash:#F59E0B; --danger:#C2261C; --on-send:#fff;
+  --tile:#FFFFFF; --done:#DCE7FB; --key:#F2F2F7;
 }
 @media (prefers-color-scheme:dark){:root{
-  --wall:#111A29; --panel:#182234; --ink:#EDF2F8; --soft:#A3B1C6; --line:#2F3D54;
-  --send:#8472F5; --flash:#C98312; --danger:#FF9A91; --on-send:#0D1420;
+  --wall:#0E0E10; --panel:#1B1B1E; --ink:#F4F4F6; --soft:#A6A6AD; --line:#36363B;
+  --send:#78A6FF; --flash:#F5A524; --danger:#FF9A91; --on-send:#0A1630;
+  --tile:#222226; --done:#20375F; --key:#2D2D32;
 }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--wall);color:var(--ink);font:400 16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Nunito",sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 16px/1.4 -apple-system,"SF Pro Text",system-ui,"Inter",sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{touch-action:manipulation;cursor:pointer;border:0;background:none;padding:0}
-:focus-visible{outline:3px solid var(--flash);outline-offset:2px}
+:focus-visible{outline:3px solid var(--send);outline-offset:2px}
 main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 92px)}
-h1{font-size:30px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
-h2{font-size:19px;line-height:1.2;margin:0;font-weight:750}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
+h3{font-weight:600}
 p{margin:0}
 .soft{color:var(--soft)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
-.textbtn{min-height:44px;padding:0 4px;font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--soft)}
+.textbtn{min-height:44px;padding:0 4px;font-weight:500;color:var(--send)}
 .datewrap{position:relative;min-height:44px;display:flex;align-items:center}
 .datewrap input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
-.datewrap:focus-within{outline:3px solid var(--flash);outline-offset:2px;border-radius:8px}
-.note{background:var(--panel);border-left:5px solid var(--flash);padding:10px 12px;margin:10px 0;font-size:15px}
-.note button{display:block}
+.datewrap:focus-within{outline:3px solid var(--send);outline-offset:2px;border-radius:8px}
+.note{background:var(--panel);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px}
+.note button{display:block;padding:0}
 section{margin-top:28px}
 .key{display:flex;gap:16px;font-size:14px;color:var(--soft);margin:4px 0 6px;flex-wrap:wrap}
-.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 svg{display:block;width:100%;height:auto;overflow:visible}
 svg text{fill:var(--soft);font-size:11px;font-family:inherit}
 svg text.v{fill:var(--ink);font-weight:700}
 
-/* the holds */
-.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
-.hold{position:relative;height:62px;font-size:21px;font-weight:800;transition:transform .12s}
-.hold:active{transform:scale(.93)}
-.hold:nth-child(5n+1){border-radius:46% 54% 38% 62%/58% 44% 56% 42%}
-.hold:nth-child(5n+2){border-radius:60% 40% 55% 45%/42% 60% 40% 58%}
-.hold:nth-child(5n+3){border-radius:38% 62% 50% 50%/55% 48% 52% 45%}
-.hold:nth-child(5n+4){border-radius:55% 45% 62% 38%/48% 56% 44% 52%}
-.hold:nth-child(5n+5){border-radius:48% 52% 42% 58%/62% 40% 60% 38%}
-.hold b{position:absolute;right:-1px;top:-4px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--ink);color:var(--wall);font-size:14px;line-height:23px;text-align:center}
+/* grade buttons: blue once logged that day */
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.hold{position:relative;height:62px;border-radius:10px;background:var(--tile);font-size:19px;font-weight:600;letter-spacing:-.01em;transition:opacity .12s}
+.hold.on{background:var(--done)}
+.hold:active{opacity:.55}
+.hold b{position:absolute;right:8px;top:5px;color:var(--send);font-size:14px;line-height:18px;font-weight:700}
 
 .climbs{list-style:none;margin:8px 0 0;padding:0}
 .climbs button{width:100%;min-height:48px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line)}
-.climbs strong{width:52px;font-size:18px}
+.climbs strong{width:52px;font-size:17px;font-weight:600}
 .climbs span:last-child{margin-left:auto;color:var(--soft);font-size:14px}
 
 .srow{width:100%;display:grid;grid-template-columns:1fr 132px;gap:12px;align-items:end;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
-.srow strong{font-size:17px;display:block}
+.srow strong{font-size:17px;font-weight:600;display:block}
 .srow span{font-size:14px;color:var(--soft)}
 
-.seg{display:flex;background:var(--panel);border-radius:12px;padding:3px;margin-top:12px}
-.seg button{flex:1;min-height:42px;border-radius:9px;font-weight:650;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--wall)}
+.seg{display:flex;background:var(--panel);border-radius:10px;padding:3px;margin-top:12px}
+.seg button{flex:1;min-height:42px;border-radius:8px;font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--send);color:var(--on-send);font-weight:600}
 .facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin:20px 0 0}
 .facts div{display:flex;flex-direction:column-reverse}
 .facts dt{font-size:14px;color:var(--soft)}
-.facts dd{margin:0;font-size:29px;line-height:1.1;font-weight:800}
+.facts dd{margin:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 
 .pyr{display:grid;grid-template-columns:38px 1fr;gap:5px 8px;align-items:center;margin-top:4px;font-size:15px}
-.pyr b{font-weight:700}
+.pyr b,.style-row b{font-weight:600}
 .bar{display:flex;align-items:center;gap:2px;height:20px}
 .bar i{height:100%;min-width:3px}
 .bar i:last-of-type{border-radius:0 4px 4px 0}
@@ -87,26 +86,37 @@ svg text.v{fill:var(--ink);font-weight:700}
 
 nav{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
 nav div{max-width:520px;margin:auto;display:flex}
-nav button{flex:1;height:58px;font-weight:650;color:var(--soft);border-top:4px solid transparent}
-nav button[aria-current=page]{color:var(--ink);font-weight:800;border-color:var(--send)}
+nav button{flex:1;height:58px;font-weight:500;color:var(--soft)}
+nav button[aria-current=page]{color:var(--send);font-weight:600}
 
-dialog{border:0;color:var(--ink);background:var(--panel);width:100%;max-width:520px;margin:auto auto 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 18px);border-radius:22px 22px 0 0;max-height:92dvh;overflow:auto}
-dialog::backdrop{background:rgba(10,16,28,.55)}
-dialog h2{font-size:26px;font-weight:800}
+dialog{border:0;color:var(--ink);background:var(--panel);width:100%;max-width:520px;margin:auto auto 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 18px);border-radius:16px 16px 0 0;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font-size:28px;font-weight:700;letter-spacing:-.02em}
 .tries{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
-.tries button{height:58px;border-radius:14px;background:var(--wall);font-size:21px;font-weight:750}
-.tries .f{grid-column:1/-1;background:var(--flash);color:#17110A;height:66px}
+.tries button{height:58px;border-radius:10px;background:var(--key);font-size:19px;font-weight:600}
+.tries .f{grid-column:1/-1;background:var(--flash);color:#1A1200;height:66px}
 .field{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line)}
-.field select,.field input{background:var(--wall);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;font-size:17px}
+.field select,.field input{background:var(--key);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;font-size:17px}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:46px;height:46px;border-radius:12px;background:var(--wall);font-size:24px;font-weight:700}
+.step button{width:46px;height:46px;border-radius:10px;background:var(--key);font-size:24px;font-weight:500}
 .step input{width:64px;text-align:center}
-.main{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--send);color:var(--on-send);font-weight:750;margin-top:16px}
-.plain{display:block;width:100%;min-height:48px;font-weight:650;margin-top:4px}
-.danger{color:var(--danger)}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);max-width:488px;margin:auto;background:var(--ink);color:var(--wall);border-radius:14px;padding:4px 8px 4px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;z-index:3;font-weight:600}
+.main{display:block;width:100%;min-height:52px;border-radius:10px;background:var(--send);color:var(--on-send);font-weight:600;margin-top:16px}
+.plain{display:block;width:100%;min-height:48px;font-weight:500;color:var(--send);margin-top:4px}
+.danger,.plain.danger{color:var(--danger)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.chips button{min-height:44px;border-radius:10px;background:var(--key);font-size:15px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--send);color:var(--on-send);font-weight:600}
+.field.col{display:block;padding:12px 0}
+.field.col input{width:100%;margin-top:6px}
+.climbs small{display:block;font-size:14px;color:var(--soft)}
+.style-row{margin-top:12px;font-size:15px}
+.style-row div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:3px}
+.steps{padding-left:22px;margin:14px 0 0}
+.steps li{margin-bottom:10px}
+.steps a{color:var(--send);font-weight:600;text-underline-offset:4px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);max-width:488px;margin:auto;background:var(--ink);color:var(--wall);border-radius:10px;padding:4px 8px 4px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;z-index:3;font-weight:600}
 #toast[hidden]{display:none}
-#toast button{min-height:44px;padding:0 12px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .empty{padding:22px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -121,7 +131,8 @@ dialog h2{font-size:26px;font-weight:800}
 <input type="file" id="file" accept=".json,application/json" hidden>
 <script>
 (()=>{'use strict';
-const KEY='boulder-log-v1', LADDER=['3','4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','8A+','8B','8B+','8C'];
+const KEY='boulder-log-v1', CLOUD='boulder-log-cloud', FILE='boulder-log.json',
+  STYLES=['Slab','Vertical','Overhang','Crimpy','Slopey','Dynamic'], LADDER=['3','4','4+','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A','8A+','8B','8B+','8C'];
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg'), gi=g=>LADDER.indexOf(g);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const pad2=n=>String(n).padStart(2,'0');
@@ -132,41 +143,64 @@ const today=()=>key(new Date(Date.now()-4*36e5));
 const fmt=(k,o)=>parse(k).toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const triesText=n=>n===1?'Flash':n+' tries';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=log=>log.reduce((a,l)=>a+l.n,0);
 
 /* ---------- data ---------- */
 function clean(raw){
   if(!raw||!Array.isArray(raw.climbs))return null;
-  const seen=new Set(),climbs=[];
+  const seen=new Set(),climbs=[],projects=[],okId=x=>/^[a-z0-9]{4,40}$/.test(x);
+  const okTry=c=>c&&Number.isInteger(c.n)&&c.n>=1&&c.n<=999&&/^\d{4}-\d\d-\d\d$/.test(c.d)&&key(parse(c.d))===c.d;
+  const styles=a=>Array.isArray(a)?STYLES.filter(x=>a.includes(x)):[];
   for(const c of raw.climbs){
-    if(!c||gi(c.g)<0||!Number.isInteger(c.n)||c.n<1||c.n>999||!/^\d{4}-\d\d-\d\d$/.test(c.d)||key(parse(c.d))!==c.d)continue;
-    const id=/^[a-z0-9]{4,40}$/.test(c.id)?c.id:uid();
+    if(!okTry(c)||gi(c.g)<0)continue;
+    const id=okId(c.id)?c.id:uid();
     if(seen.has(id))continue;seen.add(id);
-    climbs.push({id,g:c.g,n:c.n,d:c.d,t:Number.isFinite(c.t)?c.t:+parse(c.d)});
+    const o={id,g:c.g,n:c.n,d:c.d,t:Number.isFinite(c.t)?c.t:+parse(c.d)},st=styles(c.s);
+    if(st.length)o.s=st;if(okId(c.p))o.p=c.p;
+    climbs.push(o);
   }
+  // A project is open until a climb points to it (climb.p). Its log holds the tries per day.
+  for(const q of Array.isArray(raw.projects)?raw.projects:[]){
+    if(!q||!okId(q.id)||seen.has(q.id)||gi(q.g)<0||!Array.isArray(q.log))continue;
+    const log=q.log.filter(okTry).map(l=>({d:l.d,n:l.n}));if(!log.length)continue;seen.add(q.id);
+    projects.push({id:q.id,g:q.g,name:typeof q.name==='string'?q.name.slice(0,40):'',s:styles(q.s),t:Number.isFinite(q.t)?q.t:+parse(log[0].d),log});
+  }
+  const gone=(Array.isArray(raw.gone)?raw.gone:[]).filter(okId).slice(-2000);
   const s=raw.settings||{};let lo=gi(s.lo),hi=gi(s.hi);
   if(lo<0||hi<0||lo>=hi){lo=1;hi=16}
-  return{climbs,settings:{lo:LADDER[lo],hi:LADDER[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
+  return{climbs,projects,gone,settings:{lo:LADDER[lo],hi:LADDER[hi],backup:Number.isFinite(s.backup)?s.backup:0}};
 }
 let demo=false,S;
 function load(){
   let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
   if(t){let c=null;try{c=clean(JSON.parse(t))}catch(e){}
-    if(c)return c;
+    if(c){ // one untouched copy from before projects and styles existed
+      if(!('projects' in JSON.parse(t)))try{if(!localStorage.getItem(KEY+'-before-v2'))localStorage.setItem(KEY+'-before-v2',t)}catch(e){}
+      return c}
     try{localStorage.setItem(KEY+'-damaged-'+Date.now(),t)}catch(e){}}
   return clean({climbs:[]});
 }
+const pack=()=>JSON.stringify({app:'boulder-log',version:2,...S});
 function save(){
   if(demo)return true;
-  try{localStorage.setItem(KEY,JSON.stringify({app:'boulder-log',version:1,...S}));return true}
+  try{localStorage.setItem(KEY,pack());return true}
   catch(e){toast('Not saved. The phone storage is full or blocked.');return false}
 }
 // Apply a change, and roll it back if it could not be stored.
-function commit(fn){const old=JSON.stringify(S);fn();if(!save()){S=JSON.parse(old);render();return false}render();return true}
+const ids=x=>[...x.climbs,...x.projects].map(c=>c.id);
+function commit(fn){const old=JSON.stringify(S),before=ids(S);fn();
+  const now=new Set(ids(S));S.gone=S.gone.filter(x=>!now.has(x)).concat(before.filter(x=>!now.has(x))).slice(-2000);
+  if(!save()){S=JSON.parse(old);render();return false}cloudChanged();render();return true}
 
 const avg=cs=>cs.length?LADDER[Math.round(cs.reduce((a,c)=>a+gi(c.g),0)/cs.length)]:'–';
 const top=cs=>cs.length?LADDER[Math.max(...cs.map(c=>gi(c.g)))]:'–';
-function sessions(cs=S.climbs){
+const openProjects=()=>{const done=new Set(S.climbs.map(c=>c.p));return S.projects.filter(q=>!done.has(q.id)).sort((a,b)=>b.t-a.t)};
+const projectDays=()=>S.projects.flatMap(q=>q.log.map(l=>l.d));
+const projectTries=d=>S.projects.flatMap(q=>q.log.filter(l=>l.d===d).map(l=>({q,n:l.n,topped:S.climbs.some(c=>c.p===q.id&&c.d===d)})));
+function sessions(cs=S.climbs,days=projectDays()){
   const m=new Map();for(const c of cs){if(!m.has(c.d))m.set(c.d,[]);m.get(c.d).push(c)}
+  for(const d of days)if(!m.has(d))m.set(d,[]);
   return[...m].map(([d,climbs])=>({d,climbs})).sort((a,b)=>a.d<b.d?1:-1);
 }
 function tally(cs){const m={};for(const c of cs){const x=m[c.g]||(m[c.g]={f:0,s:0});c.n===1?x.f++:x.s++}return m}
@@ -194,8 +228,8 @@ function columns(cs,mini,range,scale){
 function pyramid(cs){
   const t=tally(cs),is=cs.map(c=>gi(c.g)),max=Math.max(...Object.values(t).map(x=>x.f+x.s));let o='';
   for(let i=Math.max(...is);i>=Math.min(...is);i--){const g=LADDER[i],v=t[g]||{f:0,s:0};
-    const w=n=>`calc((100% - 92px)*${(n/max).toFixed(4)})`;
-    o+=`<b>${g}</b><div class="bar">${v.f?`<i style="background:var(--flash);width:${w(v.f)}"></i>`:''}${v.s?`<i style="background:var(--send);width:${w(v.s)}"></i>`:''}<span>${v.f+v.s}${v.f?` <span class="soft" style="margin:0">(${v.f} flash)</span>`:''}</span></div>`}
+    const w=n=>`calc((100% - 40px)*${(n/max).toFixed(4)})`;
+    o+=`<b>${g}</b><div class="bar" role="img" aria-label="${v.f+v.s} climbs, ${v.f} flashed">${v.f?`<i style="background:var(--flash);width:${w(v.f)}"></i>`:''}${v.s?`<i style="background:var(--send);width:${w(v.s)}"></i>`:''}<span>${v.f+v.s}</span></div>`}
   return`<div class="pyr">${o}</div>`;
 }
 let pts=[];
@@ -236,50 +270,66 @@ const seg=(name,os,val)=>`<div class="seg">${os.map(([v,t])=>`<button data-seg="
 /* ---------- screens ---------- */
 let tab='log',day=null,open=null,range='90',freq='week';
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const climbList=cs=>`<ul class="climbs">${cs.slice().sort((a,b)=>b.t-a.t).map(c=>`<li><button data-edit="${c.id}"><strong>${c.g}</strong><span style="color:inherit">${triesText(c.n)}</span><span>Edit</span></button></li>`).join('')}</ul>`;
-const summary=cs=>`${plural(cs.length,'climb')}, top ${top(cs)}, average ${avg(cs)}`;
+const climbList=cs=>`<ul class="climbs">${cs.slice().sort((a,b)=>b.t-a.t).map(c=>`<li><button data-edit="${c.id}"><strong>${c.g}</strong><span style="color:inherit">${triesText(c.n)}${c.p||c.s?`<small>${[c.p?'Project':'',...(c.s||[])].filter(Boolean).join(', ')}</small>`:''}</span><span>Edit</span></button></li>`).join('')}</ul>`;
+const summary=(cs,d)=>{const pt=projectTries(d).filter(x=>!x.topped).reduce((a,x)=>a+x.n,0),p=pt?`${pt} project ${pt===1?'try':'tries'}`:'';
+  return cs.length?`${plural(cs.length,'climb')}, top ${top(cs)}, average ${avg(cs)}${p?', '+p:''}`:p};
+const tries=n=>n===1?'1 try':n+' tries';
+const since=q=>{const days=new Set(q.log.map(l=>l.d)).size;return`${tries(sum(q.log))} in ${plural(days,'session')}`};
+const projectList=qs=>`<ul class="climbs">${qs.map(q=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project from '+fmt(q.log[0].d,{day:'numeric',month:'short'}))}<small>${since(q)}${q.s.length?'. '+q.s.join(', '):''}</small></span><span>Open</span></button></li>`).join('')}</ul>`;
+const chips=(on=[])=>`<div class="chips" role="group" aria-label="Style, optional">${STYLES.map(x=>`<button data-style="${x}" aria-pressed="${on.includes(x)}">${x}</button>`).join('')}</div>`;
+const picked=()=>[...dlg.querySelectorAll('[data-style][aria-pressed=true]')].map(b=>b.dataset.style);
 const demoNote=()=>demo?'<div class="note">You are looking at example data. Nothing here is saved.<button class="textbtn" data-act="demo-off">Back to my own log</button></div>':'';
-function holdStyle(i,lo,hi){ // darker hold = harder grade
-  const p=(i-lo)/Math.max(1,hi-lo),a=[205,198,252],b=[48,31,140],c=a.map((v,j)=>Math.round(v+(b[j]-v)*p));
-  const lum=c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*lum[0]+.7152*lum[1]+.0722*lum[2];
-  return`background:rgb(${c});color:${L>.2?'#150D45':'#fff'}`;
-}
 function viewLog(){
   const d=day||today(),cs=S.climbs.filter(c=>c.d===d),t=tally(cs),lo=gi(S.settings.lo),hi=gi(S.settings.hi);
-  const due=!demo&&S.climbs.length>=25&&Date.now()-S.settings.backup>30*864e5;
+  const ps=openProjects(),sm=summary(cs,d);
+  const due=!demo&&!C&&S.climbs.length>=25&&Date.now()-S.settings.backup>30*864e5;
   return`${demoNote()}${!standalone()&&!demo?'<div class="note">Add this page to your Home Screen before you start logging: Share, then Add to Home Screen. Climbs logged here in the browser do not follow along to the app.</div>':''}
   <div class="head"><h1>${d===today()?'Today':fmt(d)}</h1><div class="datewrap"><span class="textbtn" style="display:flex;align-items:center">Change day</span><input type="date" id="day" aria-label="Day to log climbs on" value="${d}" max="${today()}"></div></div>
   ${day&&day!==today()?'<button class="textbtn" data-act="today">Back to today</button>':''}
-  <p class="soft">${cs.length?summary(cs):'Tap the grade you just climbed.'}</p>
+  <p class="soft">${sm||'Tap the grade you just climbed.'}</p>
   ${cs.length?`<div style="margin-top:8px">${columns(cs)}${KEYS}</div>`:''}
-  <div class="pad" style="${cs.length?'':'margin-top:22px'}">${LADDER.slice(lo,hi+1).map((g,i)=>`<button class="hold" data-grade="${g}" style="${holdStyle(i+lo,lo,hi)}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
-  ${due?'<div class="note" style="margin-top:20px">Your climbs exist only on this phone. Time to save a backup.<button class="textbtn" data-act="backup">Save backup</button></div>':''}
+  <div class="pad" style="${cs.length?'':'margin-top:22px'}">${LADDER.slice(lo,hi+1).map(g=>`<button class="hold${t[g]?' on':''}" data-grade="${g}">${g}${t[g]?`<b aria-label="${t[g].f+t[g].s} logged">${t[g].f+t[g].s}</b>`:''}</button>`).join('')}</div>
+  ${ps.length?`<section><h2>Open projects</h2>${projectList(ps)}</section>`:''}
+  ${due?'<div class="note" style="margin-top:20px">Your climbs exist only on this phone. Automatic backup keeps a copy online.<button class="textbtn" data-act="cloud">Set up automatic backup</button><button class="textbtn" data-act="backup">Save a backup file</button></div>':''}
+  ${!demo&&C&&C.err?`<div class="note" style="margin-top:20px">Automatic backup has stopped. ${ERR[C.err]}<button class="textbtn" data-act="settings">Open settings</button></div>`:''}
   ${cs.length?`<section><h2>Climbs</h2>${climbList(cs)}</section>`:''}`;
 }
 function viewSessions(){
   if(open){const cs=S.climbs.filter(c=>c.d===open);
-    if(cs.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 12px">${summary(cs)}</p>${columns(cs)}${KEYS}<section><h2>Climbs</h2>${climbList(cs)}<button class="main" data-act="add-to">Add a climb to this session</button></section>`;
+    const pt=projectTries(open);
+    if(cs.length||pt.length)return`${demoNote()}<button class="textbtn" data-act="back">All sessions</button><h1>${fmt(open,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h1><p class="soft" style="margin:6px 0 12px">${summary(cs,open)}</p>${cs.length?columns(cs)+KEYS:''}${pt.length?`<section><h2>Project tries</h2><ul class="climbs">${pt.map(({q,n,topped})=>`<li><button data-project="${q.id}"><strong>${q.g}</strong><span style="color:inherit">${esc(q.name||'Project')}<small>${tries(n)} this day${topped?', topped':''}</small></span><span>Open</span></button></li>`).join('')}</ul></section>`:''}<section>${cs.length?`<h2>Climbs</h2>${climbList(cs)}`:''}<button class="main" data-act="add-to">Add a climb to this session</button></section>`;
     open=null}
   const ss=sessions();
   if(!ss.length)return`${demoNote()}<h1>Sessions</h1><p class="empty soft">Every day you log a climb shows up here as a session.</p>`;
-  const is=S.climbs.map(c=>gi(c.g)),r=[Math.min(...is),Math.max(...is)];if(r[1]-r[0]<7)r[0]=Math.max(0,r[1]-7);
-  const scale=Math.max(...ss.map(s=>Math.max(...Object.values(tally(s.climbs)).map(x=>x.f+x.s))));
+  const is=S.climbs.length?S.climbs.map(c=>gi(c.g)):[gi(S.settings.lo)],r=[Math.min(...is),Math.max(...is)];if(r[1]-r[0]<7)r[0]=Math.max(0,r[1]-7);if(r[1]-r[0]<7)r[1]=r[0]+7;
+  const scale=Math.max(1,...ss.map(s=>Math.max(0,...Object.values(tally(s.climbs)).map(x=>x.f+x.s))));
   let o='',m='';
   for(const s of ss.slice(0,shown)){const k=s.d.slice(0,7);
     if(k!==m){m=k;const n=ss.filter(x=>x.d.startsWith(k)).length;o+=`<h2 style="margin-top:26px">${fmt(s.d,{month:'long',year:'numeric'})} <span class="soft" style="font-weight:500;font-size:15px">${plural(n,'session')}</span></h2>`}
-    o+=`<button class="srow" data-open="${s.d}"><div><strong>${fmt(s.d)}</strong><span>${plural(s.climbs.length,'climb')}, top ${top(s.climbs)}<br>average ${avg(s.climbs)}</span></div>${columns(s.climbs,true,r,scale)}</button>`}
+    o+=`<button class="srow" data-open="${s.d}"><div><strong>${fmt(s.d)}</strong><span>${s.climbs.length?`${plural(s.climbs.length,'climb')}, top ${top(s.climbs)}<br>average ${avg(s.climbs)}`:summary([],s.d)}</span></div>${columns(s.climbs,true,r,scale)}</button>`}
   return`${demoNote()}<h1>Sessions</h1><p class="soft" style="margin-top:4px">Small charts run from ${LADDER[r[0]]} to ${LADDER[r[1]]}, orange is flashed.</p>${o}${ss.length>shown?'<button class="plain" data-act="more">Show older sessions</button>':''}`;
 }
 let shown=40;
+function styleStats(cs){
+  const tagged=cs.filter(c=>c.s);if(!tagged.length)return'';
+  const rows=STYLES.map(x=>[x,tagged.filter(c=>c.s.includes(x))]).filter(x=>x[1].length),max=Math.max(...rows.map(x=>x[1].length));
+  return`<section><h2>Styles</h2><p class="soft">${tagged.length} of ${plural(cs.length,'climb')} tagged</p>${KEYS}${rows.map(([x,a])=>{const f=a.filter(c=>c.n===1).length,w=n=>`calc((100% - 40px)*${(n/max).toFixed(4)})`;
+    return`<div class="style-row"><div><b>${x}</b><span class="soft">top ${top(a)}, average ${avg(a)}</span></div><div class="bar" role="img" aria-label="${a.length} climbs, ${f} flashed">${f?`<i style="background:var(--flash);width:${w(f)}"></i>`:''}${a.length>f?`<i style="background:var(--send);width:${w(a.length-f)}"></i>`:''}<span>${a.length}</span></div></div>`}).join('')}</section>`;
+}
+function projectStats(cs){
+  const done=cs.filter(c=>c.p).sort((a,b)=>b.t-a.t).map(c=>S.projects.find(q=>q.id===c.p)).filter(Boolean),n=openProjects().length;
+  if(!done.length&&!n)return'';
+  return`<section><h2>Projects</h2><p class="soft">${done.length} topped in this period, ${n} open now</p>${done.length?projectList(done.slice(0,10)):''}</section>`;
+}
 function viewProgress(){
   const head=`${demoNote()}<div class="head"><h1>Progress</h1><button class="textbtn" data-act="settings">Settings</button></div>`;
   if(!S.climbs.length)return`${head}<p class="empty soft">Your grade pyramid and trends appear after your first climb.</p><button class="main" data-act="demo-on">Preview with example data</button>`;
-  let cs=S.climbs;
-  if(range!=='all'){const d=parse(today());d.setDate(d.getDate()-Number(range)+1);const k=key(d);cs=cs.filter(c=>c.d>=k)}
-  const ss=sessions(cs),fl=cs.filter(c=>c.n===1);
+  let cs=S.climbs,days=projectDays();
+  if(range!=='all'){const d=parse(today());d.setDate(d.getDate()-Number(range)+1);const k=key(d);cs=cs.filter(c=>c.d>=k);days=days.filter(d=>d>=k)}
+  const ss=sessions(cs,days),fl=cs.filter(c=>c.n===1);
   return`${head}${seg('range',[['30','30 days'],['90','90 days'],['365','1 year'],['all','All']],range)}
   ${cs.length?`<dl class="facts"><div><dt>Max grade</dt><dd>${top(cs)}</dd></div><div><dt>Best flash</dt><dd>${top(fl)}</dd></div><div><dt>Climbs</dt><dd>${cs.length}</dd></div><div><dt>Sessions</dt><dd>${ss.length}</dd></div></dl>
-  <section><h2>Climbs per grade</h2>${KEYS}${pyramid(cs)}</section><section>${trend(ss)}</section>`:'<p class="empty soft">No climbs in this period. Pick a longer one.</p>'}
+  <section><h2>Climbs per grade</h2>${KEYS}${pyramid(cs)}</section><section>${trend(ss.filter(s=>s.climbs.length))}</section>${styleStats(cs)}${projectStats(cs)}`:'<p class="empty soft">No climbs in this period. Pick a longer one.</p>'}
   <section>${frequency()}</section>`;
 }
 function render(){
@@ -295,32 +345,74 @@ function toast(msg,undo){const el=$('#toast');el.innerHTML='';const s=document.c
   el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,undo?6000:3500)}
 function sheet(html){$('#toast').hidden=true;dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-function add(g,n,d){const c={id:uid(),g,n,d,t:Date.now()};
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-style]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+function add(g,n,d,s=[]){const c={id:uid(),g,n,d,t:Date.now()};if(s.length)c.s=s;
   if(commit(()=>S.climbs.push(c)))toast(`${g} saved, ${n===1?'flash':n+' tries'}`,()=>commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))}
+const GRID=`${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="more" aria-label="11 or more">11+</button>`;
 function askTries(g){const d=day||today();
-  sheet(`<h2>${g}</h2><p class="soft">How many tries did it take?</p><div class="tries"><button class="f" data-n="1">1, flash</button>${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="more" aria-label="11 or more">11+</button></div><button class="plain" data-close>Cancel</button>`);
-  dlg.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(b.dataset.n==='more')return editSheet({g,n:11,d});dlg.close();add(g,+b.dataset.n,d)})}
+  sheet(`<h2>${g}</h2><p class="soft">Style, if you want to tag it</p>${chips()}<p class="soft" style="margin-top:16px">How many tries did it take?</p><div class="tries"><button class="f" data-n="1">Flash</button>${GRID}</div><button class="plain" id="proj">Not topped yet, save as project</button><button class="plain" data-close>Cancel</button>`);
+  dlg.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const s=picked();if(b.dataset.n==='more')return editSheet({g,n:11,d,s});dlg.close();add(g,+b.dataset.n,d,s)});
+  $('#proj').onclick=()=>newProject(g,d,picked())}
+function stepper(id,label,v,min=1){return`<div class="field"><label for="${id}">${label}</label><div class="step"><button data-by="-1" data-for="${id}" aria-label="One less">−</button><input id="${id}" type="number" inputmode="numeric" min="${min}" max="999" value="${v}"><button data-by="1" data-for="${id}" aria-label="One more">+</button></div></div>`}
+const val=id=>{const e=$('#'+id);return Math.min(999,Math.max(+e.min,Math.round(+e.value)||+e.min))};
+dlg.addEventListener('click',e=>{const b=e.target.closest('[data-by]');if(!b)return;const el=$('#'+b.dataset.for);el.value=Math.min(999,Math.max(+el.min,val(el.id)+ +b.dataset.by))});
+const nameField=v=>`<label class="field col">Name or colour, optional<input id="pn" maxlength="40" autocomplete="off" placeholder="Blue one in the corner" value="${esc(v)}"></label>`;
+function newProject(g,d,s){
+  sheet(`<h2>New ${g} project</h2>${nameField('')}${stepper('pt','Tries so far',1)}<button class="main" id="ok">Save project</button><button class="plain" data-close>Cancel</button>`);
+  $('#ok').onclick=()=>{const q={id:uid(),g,name:$('#pn').value.trim(),s,t:Date.now(),log:[{d,n:val('pt')}]};dlg.close();
+    if(commit(()=>S.projects.push(q)))toast(`${g} project saved, ${tries(q.log[0].n)}`,()=>commit(()=>S.projects=S.projects.filter(x=>x.id!==q.id)))};
+}
+function logTries(q,d,n){const l=q.log.find(x=>x.d===d);if(l)l.n=Math.min(999,l.n+n);else q.log.push({d,n});q.log.sort((a,b)=>a.d<b.d?-1:1);q.t=Date.now()}
+function projectSheet(id){
+  const q=S.projects.find(x=>x.id===id);if(!q)return;const climb=S.climbs.find(c=>c.p===id),d=day||today(),old=JSON.stringify(q);
+  const back=()=>{S.projects=S.projects.map(x=>x.id===id?JSON.parse(old):x)};
+  sheet(`<h2>${q.g}${q.name?' '+esc(q.name):' project'}</h2><p class="soft">${since(q)}${climb?', topped '+fmt(climb.d):''}${q.s.length?'. '+q.s.join(', '):''}</p>
+  ${climb?'':`${stepper('pt',d===today()?'Tries today':'Tries on '+fmt(d),1)}<button class="main" id="top">Topped it</button><button class="plain" id="not">Not yet, save tries</button>`}
+  <h3 style="margin:18px 0 0;font-size:16px">Tries so far</h3><ul class="climbs">${q.log.slice().reverse().map(l=>`<li style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>${fmt(l.d)}</span><span>${tries(l.n)}</span></li>`).join('')}</ul>
+  <button class="plain" id="ped">Edit project</button><button class="plain" data-close>Close</button>`);
+  $('#ped').onclick=()=>editProject(id);
+  if(climb)return;
+  $('#not').onclick=()=>{const n=val('pt');dlg.close();if(commit(()=>logTries(S.projects.find(x=>x.id===id),d,n)))toast(`${tries(n)} added to ${q.g} project`,()=>commit(back))};
+  $('#top').onclick=()=>{const n=val('pt'),c={id:uid(),g:q.g,d,t:Date.now(),p:id};if(q.s.length)c.s=q.s.slice();dlg.close();
+    if(commit(()=>{const x=S.projects.find(x=>x.id===id);logTries(x,d,n);c.n=Math.min(999,Math.max(2,sum(x.log)));S.climbs.push(c)}))
+      toast(`${q.g} project topped, ${c.n} tries`,()=>commit(()=>{S.climbs=S.climbs.filter(x=>x.id!==c.id);back()}))};
+}
+function editProject(id){
+  const q=S.projects.find(x=>x.id===id),climb=S.climbs.find(c=>c.p===id);
+  sheet(`<h2>Edit project</h2><label class="field">Grade<select id="eg">${LADDER.map(g=>`<option${g===q.g?' selected':''}>${g}</option>`).join('')}</select></label>${nameField(q.name)}${chips(q.s)}
+  <div style="margin-top:10px">${q.log.map((l,i)=>stepper('l'+i,fmt(l.d),l.n,0)).join('')}</div><p class="soft" style="margin-top:8px;font-size:14px">Set a day to 0 to remove it.</p>
+  <button class="main" id="ok">Save project</button><button class="plain danger" id="del">Delete project</button><button class="plain" data-close>Cancel</button>`);
+  $('#ok').onclick=()=>{const log=q.log.map((l,i)=>({d:l.d,n:val('l'+i)})).filter(l=>l.n);
+    if(!log.length)return toastIn('A project needs at least one try. Delete it instead if you want it gone.');
+    const g=$('#eg').value,name=$('#pn').value.trim(),s=picked();dlg.close();
+    if(commit(()=>{Object.assign(S.projects.find(x=>x.id===id),{g,name,s,log});
+      const c=S.climbs.find(c=>c.p===id);if(c){c.g=g;c.n=Math.min(999,Math.max(2,sum(log)));if(s.length)c.s=s.slice();else delete c.s}}))toast('Project saved')};
+  $('#del').onclick=()=>{dlg.close();const copy=JSON.parse(JSON.stringify(q)),cid=climb&&climb.id;
+    if(commit(()=>{S.projects=S.projects.filter(x=>x.id!==id);const c=S.climbs.find(c=>c.id===cid);if(c)delete c.p}))
+      toast(climb?'Project deleted, the climb is kept':'Project deleted',()=>commit(()=>{S.projects.push(copy);const c=S.climbs.find(c=>c.id===cid);if(c)c.p=id}))};
+}
 function editSheet(c){
   sheet(`<h2>${c.id?'Edit climb':'Add climb'}</h2>
   <label class="field">Grade<select id="eg">${LADDER.map(g=>`<option${g===c.g?' selected':''}>${g}</option>`).join('')}</select></label>
-  <div class="field"><label for="en">Tries</label><div class="step"><button id="dn" aria-label="One less">−</button><input id="en" type="number" inputmode="numeric" min="1" max="999" value="${c.n}"><button id="up" aria-label="One more">+</button></div></div>
+  ${stepper('en','Tries',c.n)}
   <label class="field">Day<input id="ed" type="date" value="${c.d}" max="${today()}"></label>
+  ${chips(c.s)}
   <button class="main" id="ok">Save climb</button>${c.id?'<button class="plain danger" id="del">Delete climb</button>':''}<button class="plain" data-close>Cancel</button>`);
-  const en=$('#en'),num=()=>Math.min(999,Math.max(1,Math.round(+en.value)||1));
-  $('#dn').onclick=()=>en.value=Math.max(1,num()-1);$('#up').onclick=()=>en.value=Math.min(999,num()+1);
-  $('#ok').onclick=()=>{const g=$('#eg').value,n=num(),d=$('#ed').value||c.d;dlg.close();
-    if(!c.id)return add(g,n,d);
-    if(commit(()=>Object.assign(S.climbs.find(x=>x.id===c.id),{g,n,d})))toast('Climb saved')};
-  if(c.id)$('#del').onclick=()=>{const old={...c};dlg.close();if(commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))toast('Climb deleted',()=>commit(()=>S.climbs.push(old)))};
+  $('#ok').onclick=()=>{const g=$('#eg').value,n=val('en'),d=$('#ed').value||c.d,s=picked();dlg.close();
+    if(!c.id)return add(g,n,d,s);
+    if(commit(()=>{const x=S.climbs.find(x=>x.id===c.id);Object.assign(x,{g,n,d});if(s.length)x.s=s;else delete x.s}))toast('Climb saved')};
+  if(c.id)$('#del').onclick=()=>{const old={...c};dlg.close();if(commit(()=>S.climbs=S.climbs.filter(x=>x.id!==c.id)))toast(S.projects.some(q=>q.id===c.p)?'Climb deleted, project is open again':'Climb deleted',()=>commit(()=>S.climbs.push(old)))};
 }
 function settings(){
   const op=(v)=>LADDER.map(g=>`<option${g===v?' selected':''}>${g}</option>`).join('');
   sheet(`<h2>Settings</h2>
   <label class="field">Easiest grade button<select id="lo">${op(S.settings.lo)}</select></label>
   <label class="field">Hardest grade button<select id="hi">${op(S.settings.hi)}</select></label>
-  <p class="soft" style="margin-top:14px">Climbs are stored only on this phone. Save a backup to Files or iCloud Drive now and then. ${S.settings.backup?'Last backup: '+new Date(S.settings.backup).toLocaleDateString('en-GB')+'.':'No backup yet.'}</p>
-  <button class="main" data-act="backup">Save backup</button>
-  <button class="plain" data-act="restore">Restore from backup</button>
+  <h3 style="margin:20px 0 4px;font-size:17px">Automatic backup</h3>
+  ${C?`<p id="cstat">${cloudText()}</p><button class="main" data-act="cloud-now">Back up now</button><button class="plain" data-act="cloud-off">Turn off automatic backup</button>`:'<p class="soft">Off. Your climbs exist only on this phone. Turn this on to keep a copy in a private GitHub repository.</p><button class="main" data-act="cloud">Set up automatic backup</button>'}
+  <h3 style="margin:20px 0 4px;font-size:17px">Backup file</h3><p class="soft">${S.settings.backup?'Last saved '+new Date(S.settings.backup).toLocaleDateString('en-GB')+'.':'None saved yet.'}</p>
+  <button class="plain" data-act="backup">Save backup file</button>
+  <button class="plain" data-act="restore">Restore from backup file</button>
   <button class="plain" data-act="csv">Export for Excel or Sheets (CSV)</button>
   <button class="plain" data-close>Close</button>`);
   const ch=()=>{const a=$('#lo').value,b=$('#hi').value;if(gi(a)>=gi(b)){toastIn('The hardest grade must be above the easiest.');$('#lo').value=S.settings.lo;$('#hi').value=S.settings.hi;return}commit(()=>{S.settings.lo=a;S.settings.hi=b})};
@@ -334,21 +426,105 @@ async function send(name,type,text){
 }
 async function backup(){
   if(demo)return toastOut('This is example data, so there is nothing to back up.');
-  if(await send(`boulder-log-${today()}.json`,'application/json',JSON.stringify({app:'boulder-log',version:1,...S}))){commit(()=>S.settings.backup=Date.now());toastOut('Backup saved')}
+  if(await send(`boulder-log-${today()}.json`,'application/json',pack())){commit(()=>S.settings.backup=Date.now());toastOut('Backup saved')}
 }
 const toastOut=m=>{if(dlg.open)dlg.close();toast(m)};
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let c=null;try{c=clean(JSON.parse(await f.text()))}catch(x){}
   if(!c)return toastOut('That file is not a Boulder log backup.');
   if(demo){demo=false;S=load()}
-  const have=new Set(S.climbs.map(x=>x.id)),fresh=c.climbs.filter(x=>!have.has(x.id));
-  if(commit(()=>{if(!S.climbs.length)Object.assign(S.settings,{lo:c.settings.lo,hi:c.settings.hi});S.climbs.push(...fresh)}))toastOut(fresh.length?`${plural(fresh.length,'climb')} restored`:'Everything in that backup is already here')};
+  let got;if(commit(()=>{got=merge(c)}))toastOut(got.climbs+got.projects?restored(got):'Everything in that backup is already here')};
+
+// Add what is missing here. Nothing on the phone is changed or removed.
+function merge(c,skip=[]){const have=new Set([...ids(S),...skip]),a=c.climbs.filter(x=>!have.has(x.id)),b=c.projects.filter(x=>!have.has(x.id));
+  if(!S.climbs.length&&!S.projects.length)Object.assign(S.settings,{lo:c.settings.lo,hi:c.settings.hi});
+  S.climbs.push(...a);S.projects.push(...b);return{climbs:a.length,projects:b.length}}
+const restored=x=>[x.climbs&&plural(x.climbs,'climb'),x.projects&&plural(x.projects,'project')].filter(Boolean).join(' and ')+' restored';
+
+/* ---------- automatic backup to a private GitHub repository ---------- */
+// C holds the connection: repo, access key, file version, last success. It stays on this phone and never goes into a backup.
+const ERR={key:'GitHub no longer accepts the access key. Turn automatic backup off and set it up again with a new key.',
+  repo:'The repository can\'t be found. Check its name, and that the access key covers it.',
+  write:'The access key can\'t write to the repository. It needs Contents set to "Read and write".',
+  file:'The backup file on GitHub can\'t be read, so it was left alone.',
+  open:'That repository is public, so anyone could read your log. Use a private one.'};
+let C=null,busy=null,timer=0,rev=0;
+try{C=JSON.parse(localStorage.getItem(CLOUD))}catch(e){}
+if(!C||typeof C.repo!=='string'||typeof C.token!=='string')C=null;
+const keepC=()=>{try{C?localStorage.setItem(CLOUD,JSON.stringify(C)):localStorage.removeItem(CLOUD);return true}catch(e){return false}};
+const fail=code=>Object.assign(new Error(code),{code});
+async function gh(c,path,opt={}){
+  const res=await fetch('https://api.github.com/repos/'+c.repo+path,{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(2e4):undefined,...opt,headers:{Authorization:'Bearer '+c.token,Accept:opt.accept||'application/vnd.github+json'}});
+  if(res.status===401)throw fail('key');
+  if(res.status===429||res.status>=500||(res.status===403&&(res.headers.get('x-ratelimit-remaining')==='0'||res.headers.has('retry-after'))))throw fail('later');
+  return res;
+}
+const b64=t=>{const u=new TextEncoder().encode(t);let o='';for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+async function pull(c){ // null when there is no backup file yet
+  const res=await gh(c,'/contents/'+FILE);if(res.status===404)return null;if(!res.ok)throw fail(res.status===403?'write':'later');
+  const {sha}=await res.json(),raw=await gh(c,'/git/blobs/'+sha,{accept:'application/vnd.github.raw+json'});if(!raw.ok)throw fail('later');
+  const text=await raw.text();let data=null;try{data=clean(JSON.parse(text))}catch(e){}
+  if(!data)throw fail('file');return{sha,data};
+}
+const put=(c,keepalive)=>{const body=JSON.stringify({message:`Backup, ${plural(S.climbs.length,'climb')}`,content:b64(pack()),...(c.sha?{sha:c.sha}:{})});
+  return gh(c,'/contents/'+FILE,{method:'PUT',body,keepalive:!!keepalive&&body.length<6e4})};
+async function upload(c,keepalive){
+  let res=await put(c,keepalive);
+  if(res.status===409||res.status===422){ // the file changed elsewhere: take in what is new there, then save both
+    const r=await pull(c);c.sha=r?r.sha:null;
+    if(r){if(demo)throw fail('later');merge(r.data,S.gone);if(!save())throw fail('later');render()}
+    res=await put(c)}
+  if(res.status===404)throw fail('repo');if(res.status===403)throw fail('write');if(!res.ok)throw fail('later');
+  c.sha=(await res.json()).content.sha;
+}
+function push(keepalive){
+  if(busy)return busy;if(!C||demo)return Promise.resolve();
+  clearTimeout(timer);const c=C,at=rev,had=C.err;
+  return busy=(async()=>{
+    try{await upload(c,keepalive);c.err='';c.last=Date.now();if(rev===at)c.dirty=false}
+    catch(e){if(ERR[e.code])c.err=e.code;c.dirty=true}
+    busy=null;if(C!==c)return;keepC();
+    if(c.dirty&&!c.err&&!document.hidden)timer=setTimeout(push,rev===at?6e4:1500);
+    const p=$('#cstat');if(p)p.textContent=cloudText();
+    if(c.err!==had&&!dlg.open)render();
+  })();
+}
+function cloudChanged(){if(demo||!C)return;rev++;C.dirty=true;keepC();clearTimeout(timer);timer=setTimeout(push,1500)}
+const cloudText=()=>C.err?'Stopped. '+ERR[C.err]:`On, saving to ${C.repo}. ${C.last?'Last saved '+new Date(C.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}${C.dirty?' Newer changes are waiting for a connection.':''}`;
+function cloudSheet(){
+  if(demo)return toastOut('Go back to your own log first.');
+  const owner=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+  sheet(`<h2>Automatic backup</h2><p class="soft">Every change is saved to a private GitHub repository. You set this up once, in about five minutes.</p>
+  <ol class="steps"><li><a target="_blank" rel="noopener" href="https://github.com/new?name=boulder-log-backup&visibility=private">Create the repository</a>. Keep it set to Private.</li>
+  <li><a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=Boulder+log+backup&contents=write&expires_in=none">Create an access key</a>. Under Repository access, choose "Only select repositories" and pick boulder-log-backup. Then generate the key and copy it.</li>
+  <li>Paste the key here.</li></ol>
+  <label class="field col">Repository<input id="cr" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" value="${owner?esc(owner)+'/boulder-log-backup':''}" placeholder="yourname/boulder-log-backup"></label>
+  <label class="field col">Access key<input id="ck" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <button class="main" id="ok">Turn on backup</button><button class="plain" data-close>Cancel</button>`);
+  $('#ok').onclick=async()=>{
+    const repo=$('#cr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),token=$('#ck').value.trim(),ok=$('#ok');
+    if(!/^[\w-]+\/[\w.-]+$/.test(repo))return toastIn('Write the repository as yourname/boulder-log-backup.');
+    if(!/^\w{20,}$/.test(token))return toastIn('That does not look like a GitHub access key. Copy it again.');
+    ok.disabled=true;ok.textContent='Connecting…';
+    const c={repo,token,sha:null,last:0,err:'',dirty:false};
+    try{
+      const res=await gh(c,'');if(!res.ok)throw fail('repo');if((await res.json()).private!==true)throw fail('open');
+      const r=await pull(c);let got={climbs:0,projects:0};
+      if(r){c.sha=r.sha;if(!commit(()=>{got=merge(r.data,S.gone)}))return dlg.close()}
+      await upload(c);c.last=Date.now();C=c;
+      if(!keepC()){C=null;throw fail('later')}
+      toastOut(got.climbs+got.projects?`Backup is on, ${restored(got)}`:'Automatic backup is on');render();
+    }catch(e){if(!ok.isConnected)return;ok.disabled=false;ok.textContent='Turn on backup';toastIn(e.code==='key'?'GitHub did not accept that access key. Copy it again.':ERR[e.code]||'Could not reach GitHub. Check your connection and try again.');dlg.scrollTo(0,0)}
+  };
+}
 
 function demoData(){ // made-up sessions, never stored
   let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,climbs=[];
   for(let i=230;i>=0;i--){if(r()>(i?.3:0)&&i)continue;const d=parse(today());d.setDate(d.getDate()-i);const mid=5.6+(230-i)/115,n=9+Math.floor(r()*9);
-    for(let j=0;j<n;j++){const x=Math.max(2,Math.min(13,Math.round(mid+(r()+r()+r()-1.5)*3.6))),h=x-mid;climbs.push({id:uid()+j,g:LADDER[x],n:r()<.72-h*.2?1:2+Math.floor(r()*Math.max(1,3+h*2)),d:key(d),t:+d+j})}}
-  return clean({climbs});
+    for(let j=0;j<n;j++){const x=Math.max(2,Math.min(13,Math.round(mid+(r()+r()+r()-1.5)*3.6))),h=x-mid;climbs.push({id:uid()+j,g:LADDER[x],n:r()<.72-h*.2?1:2+Math.floor(r()*Math.max(1,3+h*2)),d:key(d),t:+d+j,s:r()<.7?[STYLES[Math.floor(r()*3)],STYLES[3+Math.floor(r()*3)]].slice(0,r()<.5?1:2):[]})}}
+  const ago=n=>{const d=parse(today());d.setDate(d.getDate()-n);return key(d)},done=climbs.filter(c=>c.n>4).pop(),projects=[{id:'demo1',g:'7A+',name:'Blue one in the corner',s:['Overhang','Crimpy'],log:[{d:ago(9),n:6},{d:ago(2),n:4}]}];
+  if(done){done.p='demo2';projects.push({id:'demo2',g:done.g,name:'Yellow one by the door',s:done.s,log:[{d:done.d,n:done.n}]})}
+  return clean({climbs,projects});
 }
 
 /* ---------- events ---------- */
@@ -357,6 +533,7 @@ document.addEventListener('click',e=>{
   if('close' in x)return dlg.close();
   if(x.tab){open=null;shown=40;if(x.tab==='log'&&tab==='log')day=null;return go(x.tab)}
   if(x.grade)return askTries(x.grade);
+  if(x.project)return projectSheet(x.project);
   if(x.edit)return editSheet({...S.climbs.find(c=>c.id===x.edit)});
   if(x.open){open=x.open;render();return scrollTo(0,0)}
   if(x.seg){x.seg==='freq'?freq=x.v:range=x.v;return render()}
@@ -367,10 +544,13 @@ document.addEventListener('click',e=>{
     case'more':shown+=60;return render();
     case'settings':return settings();
     case'backup':return backup();
+    case'cloud':return cloudSheet();
+    case'cloud-now':b.disabled=true;$('#cstat').textContent='Saving…';return push().then(()=>{b.disabled=false});
+    case'cloud-off':C=null;clearTimeout(timer);keepC();render();return toastOut('Automatic backup is off. The copy on GitHub stays there.');
     case'restore':return $('#file').click();
-    case'csv':return send(`boulder-log-${today()}.csv`,'text/csv','date,grade,tries,flash\n'+S.climbs.slice().sort((a,b)=>a.t-b.t).map(c=>[c.d,c.g,c.n,c.n===1?'yes':'no'].join(',')).join('\n'));
+    case'csv':return send(`boulder-log-${today()}.csv`,'text/csv','date,grade,tries,flash,styles,project\n'+S.climbs.slice().sort((a,b)=>a.t-b.t).map(c=>[c.d,c.g,c.n,c.n===1?'yes':'no','"'+(c.s||[]).join(', ')+'"',c.p?'yes':'no'].join(',')).join('\n'));
     case'demo-on':demo=true;S=demoData();return render();
-    case'demo-off':demo=false;day=null;S=load();return go('log');
+    case'demo-off':demo=false;day=null;S=load();if(C&&C.dirty)push();return go('log');
   }
 });
 document.addEventListener('change',e=>{if(e.target.id==='day'&&e.target.value){const v=e.target.value;day=v>=today()?null:v;render()}});
@@ -381,6 +561,9 @@ addEventListener('storage',e=>{if(e.key===KEY&&!demo){S=load();render()}});
 let seenDay=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seenDay){seenDay=today();day=null;if(!dlg.open)render()}});
 
 S=load();render();
+addEventListener('online',()=>{if(C&&C.dirty)push()});
+document.addEventListener('visibilitychange',()=>{if(C&&C.dirty)push(document.hidden)});
+if(C&&C.dirty)push();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
